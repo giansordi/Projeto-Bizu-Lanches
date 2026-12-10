@@ -6,3 +6,5 @@ toggle.addEventListener('click', () => {
     toggle.setAttribute('aria-expanded', open);
     toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
 });
+/* FOOTER */
+document.getElementById('ano').textContent = new Date().getFullYear();
