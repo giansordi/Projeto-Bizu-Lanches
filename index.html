@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hamburguer Artesanal</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/bannerheroart.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -51,7 +52,13 @@
 
 <!----------------------------------- Corpo do Site ----------------------------------->
 
-<section class="hero">
+  <section class="hero">
+  <div class="hero-art">
+    <img id="quadro" src="assets/imagens/frame1.jpeg" alt="">
+  </div>
+  <button id="toggle" type="button">Pausar</button>
+
+    
 <div class="hero-text">
     <span class="eyebrow">Smash burger artesanal</span>
     <h1>Feito na brasa.<br>Servido sem frescura.</h1>
@@ -67,7 +74,7 @@
     </div>
 </div>
 
-<div class="hero-art">
+<!--<div class="hero-art">
     <svg role="img" aria-label="Ilustração de hambúrguer" viewBox="0 0 400 360">
     <path d="M40 150 Q40 30 200 30 Q360 30 360 150 Z" fill="#E59A3C"/>
     <path d="M60 140 Q70 60 200 52" stroke="#F2B866" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.6"/>
@@ -87,7 +94,9 @@
     <rect x="44" y="232" width="312" height="18" rx="9" fill="#D7372B"/>
     <path d="M46 256 L354 256 Q354 320 200 320 Q46 320 46 256 Z" fill="#D9893A"/>
     </svg>
-</div>
+    </div>
+    -->
+
 </section>
 
 <!---------------------------------------- Rodapé do site -------------------------------->
@@ -143,5 +152,6 @@
 </footer>
 
 <script src="js/script.js" defer></script>
+<script src="js/bannerheroart.js" defer></script>
 </body>
 </html>
