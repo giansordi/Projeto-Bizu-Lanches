@@ -251,6 +251,7 @@ a {
     background: #0F0C0A;
     border-top: 1px solid var(--border);
     margin-top: 80px;
+    margin-top: 0;
 }
 .footer-grid {
     max-width: 1440px;
