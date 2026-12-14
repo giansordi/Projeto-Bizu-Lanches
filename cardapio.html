@@ -6,6 +6,7 @@
     <title>Hamburguer Artesanal</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/cardapio.css">
+    <link rel="stylesheet" href="css/sacola.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -80,11 +81,11 @@
 
     <div id="cardapio-lista" class="cardapio-lista"></div>
 
-    <button id="carregar-mais" class="btn-primary cardapio-mais" hidden>Ver mais hambúrgueres</button>
+    <div id="cardapio-sentinela" class="cardapio-sentinela" aria-hidden="true"></div>
+
+    <button type="button" id="carregar-mais" class="cardapio-mais" hidden>Ver mais hambúrgueres</button>
 </section>
 </main>
-
-
 
 <!---------------------------------------- Rodapé do site -------------------------------->
 <footer class="site-footer">
@@ -138,6 +139,7 @@
 </div>
 </footer>
 
+<script src="js/sacola.js" defer></script>
 <script src="js/cardapio.js"></script>
 <script src="js/script.js" defer></script>
 </body>

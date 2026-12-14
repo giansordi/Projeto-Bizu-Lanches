@@ -1,7 +1,6 @@
 /* ==========================================================
-   Cardápio – InsanoBurguer
-   Estilos só da seção do cardápio. Carregado depois do style.css.
-   Ajuste as cores abaixo para combinar com o resto do site.
+  Cardápio – InsanoBurguer
+  Estilos só da seção do cardápio.
    ========================================================== */
 
 .cardapio {
@@ -11,6 +10,8 @@
   --cd-texto: #F5EFE8;
   --cd-texto-suave: #B8ADA4;
   --cd-destaque: #FFB800;     /* cor de destaque (preço, estrelas, tag) */
+  --cd-botao: #FF8A3D;        /* laranja do botão "Sacola" */
+  --cd-sucesso: #3FB950;      /* verde do "Adicionado ✓" */
 
   background: var(--cd-fundo);
   color: var(--cd-texto);
@@ -226,53 +227,115 @@
 }
 
 .produto-nota {
-    color: var(--cd-destaque);
-    font-size: 0.9rem;
-    letter-spacing: 1px;
+  color: var(--cd-destaque);
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+/* ---------- Botão "Adicionar pedido" ---------- */
+.produto-adicionar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cd-fundo);
+  background: var(--cd-botao);
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.1s ease, background 0.2s ease;
+}
+
+.produto-adicionar:hover {
+  filter: brightness(1.08);
+}
+
+.produto-adicionar:active {
+  transform: scale(0.97);
+}
+
+.produto-adicionar:focus-visible {
+  outline: 2px solid var(--cd-texto);
+  outline-offset: 3px;
+}
+
+.produto-adicionar.adicionado {
+  background: var(--cd-sucesso);
+  color: #fff;
 }
 
 /* ---------- Botão "ver mais" ---------- */
-.cardapio-mais {
-    display: block;
-    margin: 40px auto 0;
-    cursor: pointer;
+/* Ponto invisível no fim da lista: quando aparece na tela, carrega mais */
+.cardapio-sentinela {
+  height: 1px;
 }
 
-.cardapio-mais[hidden] {
-    display: none;
+.cardapio .cardapio-mais {
+  display: block;
+  margin: 40px auto 0;
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cd-fundo);
+  background: var(--cd-destaque);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.cardapio .cardapio-mais:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+
+.cardapio .cardapio-mais:focus-visible {
+  outline: 2px solid var(--cd-texto);
+  outline-offset: 3px;
+}
+
+.cardapio .cardapio-mais[hidden] {
+  display: none;
 }
 
 /* ---------- Celular ---------- */
 @media (max-width: 600px) {
-.cardapio {
+  .cardapio {
     padding: 40px 16px 56px;
-}
+  }
 
-.cardapio-topo {
+  .cardapio-topo {
     align-items: flex-start;
-}
+  }
 
-.cardapio-busca {
+  .cardapio-busca {
     width: 100%;
-}
+  }
 
   /* Pílulas roláveis na horizontal no celular */
-.cardapio-filtros {
+  .cardapio-filtros {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
     scrollbar-width: none;
-}
+  }
 
-.cardapio-filtros::-webkit-scrollbar {
+  .cardapio-filtros::-webkit-scrollbar {
     display: none;
-}
+  }
 
-.pilula {
+  .pilula {
     flex-shrink: 0;
-}
+  }
 
-.cardapio-lista {
+  .cardapio-lista {
     grid-template-columns: 1fr;
-    }
+  }
 }

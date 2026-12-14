@@ -84,10 +84,46 @@
     nota.textContent = '★'.repeat(estrelas) + '☆'.repeat(5 - estrelas);
     nota.setAttribute('aria-label', `Avaliação ${estrelas} de 5`);
 
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'produto-adicionar';
+    botao.dataset.id = burger.id;
+    botao.innerHTML =
+      '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>' +
+      '<span>Adicionar pedido</span>';
+    botao.setAttribute('aria-label', `Adicionar ${burger.name} ao pedido`);
+    botao.addEventListener('click', () => adicionarPedido(burger, botao));
+
     rodape.append(preco, nota);
-    info.append(nome, desc, local, rodape);
+    info.append(nome, desc, local, rodape, botao);
     card.append(img, info);
     return card;
+  }
+
+  // Chamado quando clicam em "Adicionar pedido".
+  // Dispara o evento "cardapio:adicionar" com os dados do hambúrguer,
+  // que será usado pela sacola no próximo passo.
+  function adicionarPedido(burger, botao) {
+    document.dispatchEvent(
+      new CustomEvent('cardapio:adicionar', {
+        detail: {
+          id: burger.id,
+          nome: burger.name,
+          preco: Number(burger.price),
+          img: burger.img,
+        },
+      })
+    );
+
+    // Retorno visual rápido no botão
+    const texto = botao.querySelector('span');
+    botao.classList.add('adicionado');
+    texto.textContent = 'Adicionado ✓';
+    clearTimeout(botao._timer);
+    botao._timer = setTimeout(() => {
+      botao.classList.remove('adicionado');
+      texto.textContent = 'Adicionar pedido';
+    }, 1500);
   }
 
   // Aplica busca + ordenação e redesenha a lista do zero
@@ -128,12 +164,12 @@
       contagem.textContent = `Mostrando ${exibidos} de ${filtrados.length} hambúrgueres`;
     }
 
-    botaoMais.hidden = exibidos >= filtrados.length;
+    if (botaoMais) botaoMais.hidden = exibidos >= filtrados.length;
   }
 
   async function carregar() {
     status.textContent = 'Carregando cardápio...';
-    botaoMais.hidden = true;
+    if (botaoMais) botaoMais.hidden = true;
 
     try {
       const resposta = await fetch(API_URL);
@@ -178,7 +214,23 @@
     });
   }
 
-  botaoMais.addEventListener('click', mostrarMais);
+  if (botaoMais) {
+    botaoMais.addEventListener('click', mostrarMais);
+  }
+
+  // Rolagem infinita: quando o fim da lista aparece na tela, mostra mais itens
+  const sentinela = document.getElementById('cardapio-sentinela');
+  if (sentinela && 'IntersectionObserver' in window) {
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        if (entradas[0].isIntersecting && exibidos > 0 && exibidos < filtrados.length) {
+          mostrarMais();
+        }
+      },
+      { rootMargin: '300px 0px' } // começa a carregar um pouco antes de chegar no fim
+    );
+    observador.observe(sentinela);
+  }
 
   carregar();
 })();
