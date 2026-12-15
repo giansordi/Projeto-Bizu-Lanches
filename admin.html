@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Administração - Delivery</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: #f4f6f9;
+}
+
+.navbar {
+    background: #172b4d;
+}
+
+.container-main {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.05);
+}
+
+.hidden {
+    display: none !important;
+}
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <span class="navbar-brand fw-bold">
+            DELIVERY EXPRESS | ADMIN
+        </span>
+        <button id="sair" class="btn btn-outline-light btn-sm hidden">
+            Sair
+        </button>
+    </div>
+</nav>
+
+<div class="container-main">
+
+    <!-- LOGIN -->
+
+    <div id="login" class="card p-4 mx-auto"
+         style="max-width:400px">
+
+        <h4 class="mb-3">Acesso administrativo</h4>
+
+        <input
+            type="email"
+            id="email"
+            class="form-control mb-3"
+            placeholder="E-mail">
+
+        <input
+            type="password"
+            id="senha"
+            class="form-control mb-3"
+            placeholder="Senha">
+
+        <button id="entrar" class="btn btn-primary w-100">
+            Entrar
+        </button>
+
+        <div id="erroLogin" class="text-danger mt-3"></div>
+
+    </div>
+
+
+    <!-- PAINEL -->
+
+    <div id="painel" class="hidden">
+
+        <h3 class="mb-4">Gerenciamento de pedidos</h3>
+
+        <!-- Cadastro -->
+
+        <div class="card p-4 mb-4">
+
+            <h5 class="mb-3">Cadastrar novo pedido</h5>
+
+            <form id="formCadastro">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Nome do cliente</label>
+                        <input id="cliente" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Produto / Pedido</label>
+                        <input id="produto" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Tempo estimado (minutos)</label>
+                        <input
+                            type="number"
+                            id="prazo"
+                            class="form-control"
+                            min="1"
+                            max="1440"
+                            value="40"
+                            required>
+                    </div>
+
+                    <div class="col-12">
+                        <button class="btn btn-success">
+                            + Cadastrar pedido
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div id="resultadoCadastro" class="mt-3"></div>
+
+        </div>
+
+
+        <!-- Atualização -->
+
+        <div class="card p-4 mb-4">
+
+            <h5 class="mb-3">Atualizar pedido</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Código selecionado</label>
+                <input id="codigoSelecionado"
+                       class="form-control"
+                       readonly
+                       placeholder="Selecione um pedido na lista">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Etapa do pedido</label>
+
+                    <select id="status" class="form-select">
+
+                        <option value="recebido">
+                            Pedido recebido
+                        </option>
+
+                        <option value="preparacao">
+                            Em preparação
+                        </option>
+
+                        <option value="entrega">
+                            Saiu para entrega
+                        </option>
+
+                        <option value="entregue">
+                            Pedido entregue
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Nova previsão (minutos)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="novoPrazo"
+                        class="form-control"
+                        min="1"
+                        max="1440"
+                        value="30">
+
+                </div>
+
+                <div class="col-12">
+
+                    <button id="atualizar"
+                            class="btn btn-primary">
+                        Salvar atualização
+                    </button>
+
+                    <span id="mensagemAtualizacao"
+                          class="ms-2"></span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Lista -->
+
+        <div class="card p-4">
+
+            <h5 class="mb-3">Pedidos cadastrados</h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Produto</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaPedidos"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+import { db, auth } from "./firebase-config.js";
+
+import {
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+    ref,
+    set,
+    update,
+    onValue
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+
+const nomesStatus = {
+    recebido: "Pedido recebido",
+    preparacao: "Em preparação",
+    entrega: "Saiu para entrega",
+    entregue: "Pedido entregue"
+};
+
+let pedidos = {};
+let codigoAtual = "";
+let pararLista = null;
+
+
+// Login
+
+document.getElementById("entrar")
+.addEventListener("click", async () => {
+
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+
+    try {
+
+        await signInWithEmailAndPassword(auth, email, senha);
+
+        document.getElementById("erroLogin").innerText = "";
+
+    } catch (error) {
+
+        document.getElementById("erroLogin").innerText =
+            "E-mail ou senha inválidos.";
+
+    }
+
+});
+
+
+// Verificação de autenticação
+
+onAuthStateChanged(auth, user => {
+
+    document.getElementById("login")
+        .classList.toggle("hidden", !!user);
+
+    document.getElementById("painel")
+        .classList.toggle("hidden", !user);
+
+    document.getElementById("sair")
+        .classList.toggle("hidden", !user);
+
+    if (pararLista) {
+        pararLista();
+        pararLista = null;
+    }
+
+    if (user) {
+
+        carregarPedidos();
+
+    } else {
+
+        pedidos = {};
+        codigoAtual = "";
+
+    }
+
+});
+
+
+// Sair
+
+document.getElementById("sair")
+.addEventListener("click", async () => {
+
+    await signOut(auth);
+
+});
+
+
+// Gerar código aleatório
+
+function gerarCodigo() {
+
+    const caracteres = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    const valores = new Uint8Array(8);
+
+    crypto.getRandomValues(valores);
+
+    return Array.from(valores)
+        .map(v => caracteres[v % caracteres.length])
+        .join("");
+
+}
+
+
+// Cadastrar pedido
+
+document.getElementById("formCadastro")
+.addEventListener("submit", async e => {
+
+    e.preventDefault();
+
+    const cliente =
+        document.getElementById("cliente").value.trim();
+
+    const produto =
+        document.getElementById("produto").value.trim();
+
+    const prazo = Number(
+        document.getElementById("prazo").value
+    );
+
+    if (!cliente || !produto || prazo < 1 || prazo > 1440) {
+        alert("Verifique os dados do pedido.");
+        return;
+    }
+
+    if (!auth.currentUser) return;
+
+    const botao = e.submitter;
+    botao.disabled = true;
+
+    try {
+
+        let codigo;
+
+        do {
+            codigo = gerarCodigo();
+        } while (pedidos[codigo]);
+
+        const agora = Date.now();
+
+        const pedido = {
+
+            code: codigo,
+            customer: cliente,
+            product: produto,
+
+            status: "recebido",
+
+            etaMinutes: prazo,
+
+            estimatedDeliveryAt:
+                agora + prazo * 60000,
+
+            createdAt: agora,
+            updatedAt: agora
+
+        };
+
+        // Dados completos, restritos ao administrador
+        // e dados mínimos para consulta do cliente.
+
+        await update(ref(db), {
+
+            ["orders/" + codigo]: pedido,
+
+            ["tracking/" + codigo]: {
+
+                product: produto,
+                status: "recebido",
+                etaMinutes: prazo,
+                estimatedDeliveryAt:
+                    pedido.estimatedDeliveryAt,
+                updatedAt: agora
+
+            }
+
+        });
+
+        document.getElementById("resultadoCadastro")
+            .innerHTML = `
+                <div class="alert alert-success">
+                    Pedido cadastrado com sucesso!<br>
+                    <strong>Código: ${codigo}</strong><br>
+                    Informe esse código ao cliente.
+                    <br>
+                    <button class="btn btn-sm btn-outline-success mt-2"
+                    id="copiarCodigo">Copiar código</button>
+                </div>
+            `;
+
+        document.getElementById("copiarCodigo")
+            .addEventListener("click", async () => {
+
+                await navigator.clipboard.writeText(codigo);
+
+                document.getElementById("copiarCodigo")
+                    .innerText = "Copiado!";
+
+            });
+
+        document.getElementById("formCadastro").reset();
+
+        document.getElementById("prazo").value = 40;
+
+    } catch (error) {
+
+        alert("Erro ao cadastrar pedido.");
+
+        console.error(error);
+
+    } finally {
+
+        botao.disabled = false;
+
+    }
+
+});
+
+
+// Carregar pedidos
+
+function carregarPedidos() {
+
+    pararLista = onValue(
+        ref(db, "orders"),
+
+        snapshot => {
+
+            pedidos = snapshot.val() || {};
+
+            const lista =
+                document.getElementById("listaPedidos");
+
+            lista.innerHTML = "";
+
+            Object.values(pedidos)
+                .sort((a,b) => b.createdAt - a.createdAt)
+                .forEach(pedido => {
+
+                    const tr = document.createElement("tr");
+
+                    const dados = [
+                        pedido.code,
+                        pedido.customer,
+                        pedido.product,
+                        nomesStatus[pedido.status] || pedido.status
+                    ];
+
+                    dados.forEach(texto => {
+
+                        const td = document.createElement("td");
+
+                        td.textContent = texto;
+
+                        tr.appendChild(td);
+
+                    });
+
+                    const td = document.createElement("td");
+
+                    const botao = document.createElement("button");
+
+                    botao.className =
+                        "btn btn-sm btn-outline-primary";
+
+                    botao.textContent = "Selecionar";
+
+                    botao.addEventListener("click", () => {
+
+                        selecionarPedido(pedido.code);
+
+                    });
+
+                    td.appendChild(botao);
+
+                    tr.appendChild(td);
+
+                    lista.appendChild(tr);
+
+                });
+
+        },
+
+        error => {
+            console.error(error);
+            alert("Não foi possível carregar os pedidos.");
+        }
+
+    );
+
+}
+
+
+// Selecionar pedido
+
+function selecionarPedido(codigo) {
+
+    const pedido = pedidos[codigo];
+
+    if (!pedido) return;
+
+    codigoAtual = codigo;
+
+    document.getElementById("codigoSelecionado")
+        .value = codigo;
+
+    document.getElementById("status")
+        .value = pedido.status;
+
+    const restante = Math.max(
+        1,
+        Math.ceil(
+            (pedido.estimatedDeliveryAt - Date.now()) / 60000
+        )
+    );
+
+    document.getElementById("novoPrazo")
+        .value = pedido.status === "entregue" ? 1 : restante;
+
+    document.getElementById("mensagemAtualizacao")
+        .innerText = "";
+
+}
+
+
+// Atualizar pedido
+
+document.getElementById("atualizar")
+.addEventListener("click", async () => {
+
+    if (!codigoAtual || !pedidos[codigoAtual]) {
+
+        alert("Selecione um pedido primeiro.");
+
+        return;
+
+    }
+
+    const status = document.getElementById("status").value;
+
+    const prazo = Number(
+        document.getElementById("novoPrazo").value
+    );
+
+    if (!nomesStatus[status]) {
+        alert("Status inválido.");
+        return;
+    }
+
+    if (status !== "entregue" &&
+        (prazo < 1 || prazo > 1440)) {
+
+        alert("Informe uma previsão entre 1 e 1440 minutos.");
+
+        return;
+
+    }
+
+    const agora = Date.now();
+
+    const previsao = status === "entregue"
+        ? agora
+        : agora + prazo * 60000;
+
+    const dados = {
+
+        status: status,
+
+        etaMinutes: status === "entregue" ? 0 : prazo,
+
+        estimatedDeliveryAt: previsao,
+
+        updatedAt: agora
+
+    };
+
+    try {
+
+        await update(ref(db), {
+
+            ["orders/" + codigoAtual + "/status"]: dados.status,
+
+            ["orders/" + codigoAtual + "/etaMinutes"]: dados.etaMinutes,
+
+            ["orders/" + codigoAtual + "/estimatedDeliveryAt"]:
+                dados.estimatedDeliveryAt,
+
+            ["orders/" + codigoAtual + "/updatedAt"]: agora,
+
+            ["tracking/" + codigoAtual + "/status"]: dados.status,
+
+            ["tracking/" + codigoAtual + "/etaMinutes"]: dados.etaMinutes,
+
+            ["tracking/" + codigoAtual + "/estimatedDeliveryAt"]:
+                dados.estimatedDeliveryAt,
+
+            ["tracking/" + codigoAtual + "/updatedAt"]: agora
+
+        });
+
+        document.getElementById("mensagemAtualizacao")
+            .innerHTML =
+            '<span class="text-success">Atualizado com sucesso!</span>';
+
+    } catch (error) {
+
+        alert("Não foi possível atualizar o pedido.");
+
+        console.error(error);
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
