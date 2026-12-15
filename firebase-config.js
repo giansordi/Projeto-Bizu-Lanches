@@ -1,14 +1,15 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+// Configuração compartilhada do Firebase.
+// A chave de API do Firebase identifica o projeto; a segurança deve ser feita
+// pelas regras do Realtime Database e pela autenticação.
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
 const firebaseConfig = {
   apiKey: "AIzaSyD7WGh4pWfgNzx3ksbj99Y_zcVRGX6-hk8",
   authDomain: "projeto-bizu-lanches.firebaseapp.com",
+  databaseURL: "https://projeto-bizu-lanches-default-rtdb.firebaseio.com",
   projectId: "projeto-bizu-lanches",
   storageBucket: "projeto-bizu-lanches.firebasestorage.app",
   messagingSenderId: "819914408462",
@@ -16,6 +17,7 @@ const firebaseConfig = {
   measurementId: "G-M2X44BFX6S"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+
+export const auth = getAuth(app);
+export const db = getDatabase(app);

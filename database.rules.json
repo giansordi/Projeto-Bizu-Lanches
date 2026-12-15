@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "orders": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "tracking": {
+      "$orderId": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    }
+  }
+}
