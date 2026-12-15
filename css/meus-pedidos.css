@@ -1,0 +1,555 @@
+    /* ==========================================================
+    Meus Pedidos – InsanoBurguer
+    Mesmas cores do cardápio e da sacola.
+    ========================================================== */
+
+.meus-pedidos {
+    --mp-fundo: #15110F;
+    --mp-card: #221C19;
+    --mp-borda: #3A302B;
+    --mp-texto: #F5EFE8;
+    --mp-texto-suave: #B8ADA4;
+    --mp-destaque: #FFB800;
+    --mp-botao: #FF8A3D;
+    --mp-sucesso: #3FB950;
+    --mp-erro: #F85149;
+
+    background: var(--mp-fundo);
+    color: var(--mp-texto);
+    font-family: "Inter", system-ui, sans-serif;
+    padding: 64px 20px 96px;
+    min-height: 60vh;
+}
+
+.mp-container {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+    .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    }
+
+    /* ---------- Topo ---------- */
+    .mp-topo {
+    text-align: center;
+    margin-bottom: 28px;
+    }
+
+    .mp-tag {
+    display: inline-block;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mp-destaque);
+    margin-bottom: 8px;
+    }
+
+    .mp-titulo {
+    font-family: "Anton", Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    line-height: 1;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+    }
+
+    .mp-subtitulo {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--mp-texto-suave);
+    }
+
+    /* ---------- Barra de pesquisa ---------- */
+    .mp-busca {
+    display: flex;
+    gap: 10px;
+    background: var(--mp-card);
+    border: 1px solid var(--mp-borda);
+    border-radius: 999px;
+    padding: 6px 6px 6px 20px;
+    transition: border-color 0.2s ease;
+    }
+
+    .mp-busca:focus-within {
+    border-color: var(--mp-botao);
+    }
+
+    .mp-busca-campo {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--mp-texto-suave);
+    }
+
+    .mp-busca-campo input {
+    flex: 1;
+    min-width: 0;
+    font-family: "Space Grotesk", monospace;
+    font-size: 1.1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mp-texto);
+    background: transparent;
+    border: 0;
+    outline: none;
+    padding: 10px 0;
+    }
+
+    .mp-busca-campo input::placeholder {
+    font-family: "Inter", system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--mp-texto-suave);
+    }
+
+    .mp-busca-botao {
+    flex-shrink: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--mp-fundo);
+    background: var(--mp-botao);
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 26px;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+    }
+
+    .mp-busca-botao:hover {
+    filter: brightness(1.08);
+    }
+
+    .mp-busca-botao:focus-visible,
+    .mp-chip:focus-visible {
+    outline: 2px solid var(--mp-destaque);
+    outline-offset: 2px;
+    }
+
+    /* ---------- Pedidos recentes ---------- */
+    .mp-recentes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--mp-texto-suave);
+    }
+
+    .mp-recentes[hidden] {
+    display: none;
+    }
+
+    .mp-recentes-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    }
+
+    .mp-chip {
+    font-family: "Space Grotesk", monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--mp-texto);
+    background: transparent;
+    border: 1px solid var(--mp-borda);
+    border-radius: 999px;
+    padding: 5px 12px;
+    cursor: pointer;
+    }
+
+    .mp-chip:hover {
+    border-color: var(--mp-botao);
+    }
+
+    /* ---------- Resultado ---------- */
+    .mp-resultado {
+    margin-top: 32px;
+    }
+
+    .mp-pedido {
+    background: var(--mp-card);
+    border: 1px solid var(--mp-borda);
+    border-radius: 20px;
+    padding: 28px;
+    animation: mp-entrada 0.3s ease;
+    }
+
+    @keyframes mp-entrada {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+    }
+
+    .mp-pedido-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+    }
+
+    .mp-pedido-numero {
+    margin: 0;
+    font-family: "Anton", Impact, sans-serif;
+    font-weight: 400;
+    font-size: 2rem;
+    text-transform: uppercase;
+    }
+
+    .mp-pedido-meta {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--mp-texto-suave);
+    }
+
+    /* Indicador "ao vivo" */
+    .mp-ao-vivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--mp-texto-suave);
+    border: 1px solid var(--mp-borda);
+    border-radius: 999px;
+    padding: 6px 12px;
+    }
+
+    .mp-ao-vivo::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mp-sucesso);
+    animation: mp-pulso 1.6s ease-in-out infinite;
+    }
+
+    @keyframes mp-pulso {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+    }
+
+    /* Pedidos encerrados não estão mais "ao vivo" */
+    .mp-status-entregue .mp-ao-vivo,
+    .mp-status-cancelado .mp-ao-vivo {
+    display: none;
+    }
+
+    /* ---------- Status em destaque ---------- */
+    .mp-destaque {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--mp-fundo);
+    border: 1px solid var(--mp-borda);
+    border-left: 4px solid var(--mp-botao);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 28px;
+    }
+
+    .mp-destaque-mudou {
+    animation: mp-mudou 0.9s ease;
+    }
+
+    @keyframes mp-mudou {
+    0%   { box-shadow: 0 0 0 0 rgba(255, 138, 61, 0.6); }
+    100% { box-shadow: 0 0 0 14px rgba(255, 138, 61, 0); }
+    }
+
+    .mp-destaque-icone {
+    font-size: 2.2rem;
+    line-height: 1;
+    }
+
+    .mp-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mp-fundo);
+    background: var(--mp-botao);
+    border-radius: 999px;
+    padding: 4px 10px;
+    }
+
+    .mp-destaque-mensagem {
+    margin: 8px 0 0;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.3rem;
+    }
+
+    .mp-status-entregue .mp-destaque { border-left-color: var(--mp-sucesso); }
+    .mp-status-entregue .mp-badge    { background: var(--mp-sucesso); color: #fff; }
+    .mp-status-cancelado .mp-destaque { border-left-color: var(--mp-erro); }
+    .mp-status-cancelado .mp-badge    { background: var(--mp-erro); color: #fff; }
+
+    /* ---------- Linha do tempo ---------- */
+    .mp-timeline {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    }
+
+    .mp-etapa {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    position: relative;
+    }
+
+    /* Linha entre as bolinhas */
+    .mp-etapa:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: 50%;
+    width: 100%;
+    height: 3px;
+    background: var(--mp-borda);
+    z-index: 0;
+    }
+
+    .mp-etapa-concluida::before,
+    .mp-etapa-atual::before {
+    background: var(--mp-botao) !important;
+    }
+
+    .mp-etapa-cancelada::before {
+    background: var(--mp-erro) !important;
+    }
+
+    .mp-etapa-marcador {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--mp-texto-suave);
+    background: var(--mp-card);
+    border: 3px solid var(--mp-borda);
+    border-radius: 50%;
+    }
+
+    .mp-etapa-concluida .mp-etapa-marcador {
+    color: var(--mp-fundo);
+    background: var(--mp-botao);
+    border-color: var(--mp-botao);
+    }
+
+    .mp-etapa-atual .mp-etapa-marcador {
+    border-color: var(--mp-botao);
+    box-shadow: 0 0 0 5px rgba(255, 138, 61, 0.2);
+    animation: mp-atual 1.6s ease-in-out infinite;
+    }
+
+    @keyframes mp-atual {
+    0%, 100% { box-shadow: 0 0 0 5px rgba(255, 138, 61, 0.2); }
+    50%      { box-shadow: 0 0 0 9px rgba(255, 138, 61, 0.05); }
+    }
+
+    .mp-etapa-cancelada .mp-etapa-marcador {
+    color: #fff;
+    background: var(--mp-erro);
+    border-color: var(--mp-erro);
+    }
+
+    .mp-etapa-interrompida {
+    opacity: 0.35;
+    }
+
+    .mp-etapa-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 4px;
+    }
+
+    .mp-etapa-nome {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--mp-texto-suave);
+    }
+
+    .mp-etapa-concluida .mp-etapa-nome,
+    .mp-etapa-atual .mp-etapa-nome {
+    color: var(--mp-texto);
+    }
+
+    .mp-etapa-cancelada .mp-etapa-nome {
+    color: var(--mp-erro);
+    }
+
+    .mp-etapa-hora {
+    font-size: 0.75rem;
+    color: var(--mp-texto-suave);
+    }
+
+    /* ---------- Itens ---------- */
+    .mp-itens {
+    border-top: 1px solid var(--mp-borda);
+    padding-top: 20px;
+    }
+
+    .mp-itens-titulo {
+    margin: 0 0 10px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1rem;
+    }
+
+    .mp-itens-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    }
+
+    .mp-itens-lista li,
+    .mp-itens-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    }
+
+    .mp-itens-lista li {
+    padding: 6px 0;
+    font-size: 0.95rem;
+    color: var(--mp-texto-suave);
+    }
+
+    .mp-itens-total {
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px dashed var(--mp-borda);
+    align-items: baseline;
+    }
+
+    .mp-itens-total strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.4rem;
+    color: var(--mp-destaque);
+    }
+
+    /* ---------- Não encontrado ---------- */
+    .mp-aviso {
+    text-align: center;
+    background: var(--mp-card);
+    border: 1px dashed var(--mp-borda);
+    border-radius: 20px;
+    padding: 36px 24px;
+    }
+
+    .mp-aviso-icone {
+    font-size: 2.4rem;
+    }
+
+    .mp-aviso-titulo {
+    margin: 10px 0 6px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 1.15rem;
+    }
+
+    .mp-aviso-texto {
+    margin: 0;
+    color: var(--mp-texto-suave);
+    font-size: 0.9rem;
+    }
+
+    /* ---------- Celular ---------- */
+    @media (max-width: 600px) {
+    .meus-pedidos {
+        padding: 40px 16px 64px;
+    }
+
+    .mp-busca {
+        flex-direction: column;
+        border-radius: 20px;
+        padding: 10px;
+    }
+
+    .mp-busca-campo {
+        padding: 0 8px;
+    }
+
+    .mp-busca-botao {
+        width: 100%;
+    }
+
+    .mp-pedido {
+        padding: 20px;
+    }
+
+    /* Linha do tempo vira vertical */
+    .mp-timeline {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .mp-etapa {
+        flex-direction: row;
+        text-align: left;
+        gap: 14px;
+    }
+
+    .mp-etapa:not(:first-child)::before {
+        top: auto;
+        bottom: 50%;
+        left: 14px;
+        right: auto;
+        width: 3px;
+        height: calc(100% + 18px);
+    }
+
+    .mp-etapa-textos {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 10px;
+        padding: 0;
+    }
+
+    .mp-etapa-nome {
+        font-size: 0.95rem;
+    }
+    }
+
+        /* Previsão de entrega */
+    .mp-previsao-entrega {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    border-radius: 12px;
+    background: rgba(249, 115, 22, 0.08);
+    }
+
+    .mp-previsao-titulo {
+    color: #a1a1aa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    }
+
+    .mp-previsao-valor {
+    color: #f97316;
+    font-size: 1.35rem;
+    font-weight: 800;
+    }

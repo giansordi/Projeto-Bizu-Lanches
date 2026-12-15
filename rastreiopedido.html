@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171923">
+  <title>Acompanhe seu pedido | Delivery Express</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{--ink:#171923;--orange:#f97316;--green:#15803d}
+    body{background:#f4f5f7;font-family:Arial,sans-serif;color:#252936}
+    .navbar{background:var(--ink)}
+    .brand-mark{color:var(--orange)}
+    .container-main{max-width:680px;margin:38px auto;padding:0 16px}
+    .card{border:0;border-radius:17px;box-shadow:0 8px 28px rgba(20,25,35,.07)}
+    .title{color:var(--ink);font-weight:800}
+    .btn-primary{background:var(--orange);border-color:var(--orange)}
+    .btn-primary:hover{background:#ea580c;border-color:#ea580c}
+    .status-box{background:#fff4eb;border-radius:14px;padding:24px;text-align:center}
+    .tempo{font-size:clamp(2.5rem,8vw,3.5rem);font-weight:800;color:var(--green);line-height:1.1}
+    .timeline{border-left:3px solid #e5e7eb;margin-left:10px;padding-left:25px}
+    .step{position:relative;margin-bottom:25px}
+    .step:last-child{margin-bottom:0}
+    .step:before{content:"";position:absolute;left:-34px;top:3px;width:15px;height:15px;border-radius:50%;background:#d1d5db}
+    .step.done:before{background:var(--green)}
+    .step.current:before{background:var(--orange);box-shadow:0 0 0 5px #ffedd5}
+    .hidden{display:none!important}
+    .code-input{text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-dark">
+  <div class="container py-2"><span class="navbar-brand fw-bold"><span class="brand-mark">🍔</span> DELIVERY EXPRESS</span></div>
+</nav>
+
+<main class="container-main">
+  <header class="text-center mb-4">
+    <div class="display-6 mb-2">🍔</div>
+    <h1 class="title h2">Acompanhe seu pedido</h1>
+    <p class="text-secondary">Veja em que etapa está seu pedido e quanto falta para chegar.</p>
+  </header>
+
+  <section class="card p-4 mb-4">
+    <label for="codigo" class="form-label fw-bold">Código do pedido</label>
+    <div class="input-group">
+      <input id="codigo" class="form-control code-input" maxlength="8" autocomplete="off" placeholder="Ex.: A7B9C2D4" aria-describedby="ajudaCodigo">
+      <button id="consultar" class="btn btn-primary">Consultar</button>
+    </div>
+    <small id="ajudaCodigo" class="text-secondary mt-2">Digite o código de 8 caracteres informado pela hamburgueria.</small>
+    <div id="mensagem" class="mt-3" aria-live="polite"></div>
+  </section>
+
+  <section id="resultado" class="hidden">
+    <div class="card p-4 mb-4">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <span class="text-secondary">Número do pedido</span>
+        <strong id="numeroPedido"></strong>
+      </div>
+      <hr>
+      <div class="status-box">
+        <div class="small text-secondary mb-1">STATUS ATUAL</div>
+        <h2 id="tituloStatus" class="h5 fw-bold mb-3"></h2>
+        <div id="tempo" class="tempo">--</div>
+        <p id="rotuloTempo" class="text-secondary mb-2">Tempo estimado restante</p>
+        <small id="atualizacao" class="text-secondary"></small>
+      </div>
+      <div class="mt-4">
+        <div class="small text-secondary">Seu pedido</div>
+        <strong id="produto" class="fs-5"></strong>
+      </div>
+    </div>
+
+    <div class="card p-4">
+      <h2 class="title h5 mb-4">Etapas do pedido</h2>
+      <div class="timeline" id="historico"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { db } from "./firebase-config.js";
+import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const etapas = [
+  {id:"recebido",titulo:"Pedido recebido",descricao:"Recebemos seu pedido!"},
+  {id:"preparacao",titulo:"Em preparação",descricao:"Estamos preparando seu pedido com carinho."},
+  {id:"entrega",titulo:"Saiu para entrega",descricao:"Seu pedido está a caminho."},
+  {id:"entregue",titulo:"Pedido entregue",descricao:"Seu pedido foi entregue. Bom apetite!"}
+];
+let pararConsulta = null;
+let intervalo = null;
+let prazoEntrega = null;
+let codigoConsultado = "";
+
+const el = id => document.getElementById(id);
+
+function mostrarMensagem(texto,tipo="danger"){
+  el("mensagem").innerHTML = "";
+  const aviso = document.createElement("div");
+  aviso.className = `alert alert-${tipo} mb-0`;
+  aviso.textContent = texto;
+  el("mensagem").appendChild(aviso);
+}
+
+function atualizarTempo(){
+  if(!prazoEntrega) return;
+  const minutos = Math.max(0,Math.ceil((prazoEntrega-Date.now())/60000));
+  el("tempo").textContent = minutos > 0 ? `${minutos} min` : "Em breve";
+}
+
+function renderizarEtapas(status){
+  const indice = etapas.findIndex(etapa=>etapa.id===status);
+  if(indice<0) return false;
+  el("tituloStatus").textContent = etapas[indice].descricao;
+  const historico = el("historico");
+  historico.replaceChildren();
+  etapas.forEach((etapa,i)=>{
+    const div = document.createElement("div");
+    div.className = "step";
+    if(i<indice || (i===indice && status==="entregue")) div.classList.add("done");
+    if(i===indice && status!=="entregue") div.classList.add("current");
+    const titulo = document.createElement("strong");
+    titulo.textContent = etapa.titulo;
+    const descricao = document.createElement("p");
+    descricao.className = "text-secondary small mb-0";
+    descricao.textContent = etapa.descricao;
+    div.append(titulo,descricao);
+    historico.appendChild(div);
+  });
+  return true;
+}
+
+function exibirPedido(pedido,codigo){
+  if(!pedido || !pedido.status || !renderizarEtapas(pedido.status)){
+    el("resultado").classList.add("hidden");
+    mostrarMensagem("Os dados deste pedido estão incompletos. Entre em contato com a hamburgueria.");
+    return;
+  }
+  el("resultado").classList.remove("hidden");
+  el("numeroPedido").textContent = codigo;
+  el("produto").textContent = pedido.product || "Pedido de delivery";
+
+  if(intervalo){clearInterval(intervalo);intervalo=null;}
+  if(pedido.status==="entregue"){
+    prazoEntrega=null;
+    el("tempo").textContent="Entregue!";
+    el("rotuloTempo").textContent="Seu pedido chegou";
+  }else if(Number.isFinite(pedido.estimatedDeliveryAt)){
+    prazoEntrega=pedido.estimatedDeliveryAt;
+    el("rotuloTempo").textContent="Tempo estimado restante";
+    atualizarTempo();
+    intervalo=setInterval(atualizarTempo,15000);
+  }else{
+    prazoEntrega=null;
+    el("tempo").textContent="A definir";
+    el("rotuloTempo").textContent="Aguardando previsão da hamburgueria";
+  }
+  el("atualizacao").textContent = pedido.updatedAt
+    ? "Última atualização: "+new Date(pedido.updatedAt).toLocaleString("pt-BR")
+    : "";
+}
+
+function consultarPedido(){
+  const codigo=el("codigo").value.trim().toUpperCase();
+  el("codigo").value=codigo;
+  if(!/^[A-Z0-9]{8}$/.test(codigo)){
+    mostrarMensagem("Informe um código válido com 8 letras ou números.");
+    el("resultado").classList.add("hidden");
+    return;
+  }
+  if(pararConsulta){pararConsulta();pararConsulta=null;}
+  if(intervalo){clearInterval(intervalo);intervalo=null;}
+  prazoEntrega=null;
+  codigoConsultado=codigo;
+  el("resultado").classList.add("hidden");
+  mostrarMensagem("Consultando pedido...","info");
+
+  pararConsulta=onValue(ref(db,"tracking/"+codigo),snapshot=>{
+    if(codigoConsultado!==codigo) return;
+    if(!snapshot.exists()){
+      el("resultado").classList.add("hidden");
+      mostrarMensagem("Pedido não encontrado. Confira o código informado.");
+      return;
+    }
+    el("mensagem").replaceChildren();
+    exibirPedido(snapshot.val(),codigo);
+  },error=>{
+    console.error(error);
+    mostrarMensagem("Não foi possível consultar o pedido. Tente novamente.");
+  });
+}
+
+el("consultar").addEventListener("click",consultarPedido);
+el("codigo").addEventListener("input",()=>{el("codigo").value=el("codigo").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);});
+el("codigo").addEventListener("keydown",event=>{if(event.key==="Enter") consultarPedido();});
+window.addEventListener("beforeunload",()=>{
+  if(pararConsulta) pararConsulta();
+  if(intervalo) clearInterval(intervalo);
+});
+</script>
+</body>
+</html>
