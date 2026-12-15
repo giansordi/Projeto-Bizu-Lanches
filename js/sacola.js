@@ -1,3 +1,7 @@
+
+
+import { db } from "../firebase-config.js";
+import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 /* ==========================================================
    Sacola – InsanoBurguer
    - Recebe os itens do cardápio (evento "cardapio:adicionar")
@@ -443,36 +447,104 @@
   }
 
   // ---------- Tela 3: Pedido finalizado ----------
-  function confirmarPedido() {
-    if (!pedidoAtual) return;
+  
+async function confirmarPedido() {
+  if (!pedidoAtual) return;
+
+  const botao = $('.pagamento-confirmar');
+  botao.disabled = true;
+  botao.textContent = 'Registrando pedido...';
+
+  try {
+    const codigo = pedidoAtual.codigo;
+    const agora = Date.now();
 
     const pedidos = ler(CHAVE_PEDIDOS);
-    const agora = new Date().toISOString();
     const numero = Math.max(0, ...pedidos.map((p) => p.numero || 0)) + 1;
+
+    // Descrição dos produtos para o painel administrativo
+    const produto = pedidoAtual.itens
+      .map((item) => `${item.qtd}x ${item.nome}`)
+      .join(' + ');
+
+    // Dados completos do pedido
+    const pedidoFirebase = {
+      code: codigo,
+      customer: 'Cliente',
+      product: produto,
+      items: pedidoAtual.itens.map(({ id, nome, preco, qtd }) => ({
+        id,
+        nome,
+        preco,
+        qtd
+      })),
+      total: pedidoAtual.total,
+      status: 'recebido',
+      createdAt: agora,
+      updatedAt: agora
+    };
+
+    // Dados públicos para acompanhamento
+    const trackingFirebase = {
+      code: codigo,
+      product: produto,
+      status: 'recebido',
+      etaMinutes: 40,
+      estimatedDeliveryAt: agora + 40 * 60000,
+      updatedAt: agora
+    };
+
+    // Grava os dois registros no Firebase
+    await update(ref(db), {
+      [`orders/${codigo}`]: pedidoFirebase,
+      [`tracking/${codigo}`]: trackingFirebase
+    });
+
+    // Mantém também o histórico local do cliente
     pedidos.unshift({
       ...pedidoAtual,
-      numero,                                       // "Pedido 1", "Pedido 2"...
-      data: agora,
-      status: 'recebido',                           // mesmo padrão do js/pedidos.js
-      historico: [{ status: 'recebido', data: agora }],
+      numero,
+      data: new Date(agora).toISOString(),
+      status: 'recebido',
+      historico: [{
+        status: 'recebido',
+        data: new Date(agora).toISOString()
+      }]
     });
+
     gravar(CHAVE_PEDIDOS, pedidos);
     document.dispatchEvent(new CustomEvent('pedidos:mudou'));
 
-    // Link "Ir para Meus Pedidos" já abre este pedido.
-    // Usa "#código" (e não "?codigo=") porque funciona também abrindo
-    // o site direto da pasta (file:///...), sem servidor.
-    $('.sucesso-link-pedidos').href = `${PAGINA_MEUS_PEDIDOS}#${pedidoAtual.codigo}`;
+    $('.sucesso-link-pedidos').href =
+      `${PAGINA_MEUS_PEDIDOS}#${codigo}`;
 
-    // Avisa a página (útil para a futura "Meus Pedidos")
-    document.dispatchEvent(new CustomEvent('sacola:pedido-finalizado', { detail: pedidoAtual }));
+    document.dispatchEvent(
+      new CustomEvent('sacola:pedido-finalizado', {
+        detail: pedidoAtual
+      })
+    );
 
-    $('.sucesso-codigo').textContent = pedidoAtual.codigo;
+    $('.sucesso-codigo').textContent = codigo;
+
     pedidoAtual = null;
     limpar();
     mostrarTela('sucesso');
     $('.sucesso-titulo').focus();
+
+  } catch (erro) {
+    console.error('[Sacola] Erro ao registrar pedido:', erro);
+
+    alert(
+      'Não foi possível registrar seu pedido. ' +
+      'Verifique sua conexão e tente novamente.'
+    );
+
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Pedido finalizado';
   }
+}
+
 
   // ---------- Abrir / fechar ----------
   function abrir() {

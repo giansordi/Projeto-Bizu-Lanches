@@ -1,12 +1,6 @@
 /* ==========================================================
-<<<<<<< HEAD
   Cardápio – InsanoBurguer
   Estilos só da seção do cardápio.
-=======
-   Cardápio – InsanoBurguer
-   Estilos só da seção do cardápio. Carregado depois do style.css.
-   Ajuste as cores abaixo para combinar com o resto do site.
->>>>>>> feature/adm
    ========================================================== */
 
 .cardapio {
@@ -16,11 +10,8 @@
   --cd-texto: #F5EFE8;
   --cd-texto-suave: #B8ADA4;
   --cd-destaque: #FFB800;     /* cor de destaque (preço, estrelas, tag) */
-<<<<<<< HEAD
   --cd-botao: #FF8A3D;        /* laranja do botão "Sacola" */
   --cd-sucesso: #3FB950;      /* verde do "Adicionado ✓" */
-=======
->>>>>>> feature/adm
 
   background: var(--cd-fundo);
   color: var(--cd-texto);
@@ -236,7 +227,6 @@
 }
 
 .produto-nota {
-<<<<<<< HEAD
   color: var(--cd-destaque);
   font-size: 0.9rem;
   letter-spacing: 1px;
@@ -313,42 +303,10 @@
 
 .cardapio .cardapio-mais[hidden] {
   display: none;
-=======
-    color: var(--cd-destaque);
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-}
-
-/* ---------- Botão "ver mais" ---------- */
-.cardapio-mais {
-    display: block;
-    margin: 40px auto 0;
-    cursor: pointer;
-}
-
-.cardapio-mais[hidden] {
-    display: none;
->>>>>>> feature/adm
 }
 
 /* ---------- Celular ---------- */
 @media (max-width: 600px) {
-<<<<<<< HEAD
-  .cardapio {
-    padding: 40px 16px 56px;
-  }
-
-  .cardapio-topo {
-    align-items: flex-start;
-  }
-
-  .cardapio-busca {
-    width: 100%;
-  }
-
-  /* Pílulas roláveis na horizontal no celular */
-  .cardapio-filtros {
-=======
 .cardapio {
     padding: 40px 16px 56px;
 }
@@ -363,12 +321,10 @@
 
   /* Pílulas roláveis na horizontal no celular */
 .cardapio-filtros {
->>>>>>> feature/adm
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
     scrollbar-width: none;
-<<<<<<< HEAD
   }
 
   .cardapio-filtros::-webkit-scrollbar {
@@ -382,19 +338,4 @@
   .cardapio-lista {
     grid-template-columns: 1fr;
   }
-=======
-}
-
-.cardapio-filtros::-webkit-scrollbar {
-    display: none;
-}
-
-.pilula {
-    flex-shrink: 0;
-}
-
-.cardapio-lista {
-    grid-template-columns: 1fr;
-    }
->>>>>>> feature/adm
 }

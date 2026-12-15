@@ -529,3 +529,27 @@
         font-size: 0.95rem;
     }
     }
+
+        /* Previsão de entrega */
+    .mp-previsao-entrega {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    border: 1px solid rgba(249, 115, 22, 0.3);
+    border-radius: 12px;
+    background: rgba(249, 115, 22, 0.08);
+    }
+
+    .mp-previsao-titulo {
+    color: #a1a1aa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    }
+
+    .mp-previsao-valor {
+    color: #f97316;
+    font-size: 1.35rem;
+    font-weight: 800;
+    }

@@ -84,7 +84,6 @@
     nota.textContent = '★'.repeat(estrelas) + '☆'.repeat(5 - estrelas);
     nota.setAttribute('aria-label', `Avaliação ${estrelas} de 5`);
 
-<<<<<<< HEAD
     const botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'produto-adicionar';
@@ -97,15 +96,10 @@
 
     rodape.append(preco, nota);
     info.append(nome, desc, local, rodape, botao);
-=======
-    rodape.append(preco, nota);
-    info.append(nome, desc, local, rodape);
->>>>>>> feature/adm
     card.append(img, info);
     return card;
   }
 
-<<<<<<< HEAD
   // Chamado quando clicam em "Adicionar pedido".
   // Dispara o evento "cardapio:adicionar" com os dados do hambúrguer,
   // que será usado pela sacola no próximo passo.
@@ -132,8 +126,6 @@
     }, 1500);
   }
 
-=======
->>>>>>> feature/adm
   // Aplica busca + ordenação e redesenha a lista do zero
   function aplicarFiltros() {
     const termo = normalizar(termoBusca.trim());
@@ -172,20 +164,12 @@
       contagem.textContent = `Mostrando ${exibidos} de ${filtrados.length} hambúrgueres`;
     }
 
-<<<<<<< HEAD
     if (botaoMais) botaoMais.hidden = exibidos >= filtrados.length;
-=======
-    botaoMais.hidden = exibidos >= filtrados.length;
->>>>>>> feature/adm
   }
 
   async function carregar() {
     status.textContent = 'Carregando cardápio...';
-<<<<<<< HEAD
     if (botaoMais) botaoMais.hidden = true;
-=======
-    botaoMais.hidden = true;
->>>>>>> feature/adm
 
     try {
       const resposta = await fetch(API_URL);
@@ -230,7 +214,6 @@
     });
   }
 
-<<<<<<< HEAD
   if (botaoMais) {
     botaoMais.addEventListener('click', mostrarMais);
   }
@@ -248,9 +231,6 @@
     );
     observador.observe(sentinela);
   }
-=======
-  botaoMais.addEventListener('click', mostrarMais);
->>>>>>> feature/adm
 
   carregar();
 })();
