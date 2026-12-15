@@ -4,6 +4,9 @@ Site de pedidos para uma hamburgueria, com cardápio, sacola de compras e tela d
 
 > 🚧 **Projeto em desenvolvimento.** Hoje o site é só front-end: os pedidos ficam salvos no navegador de quem compra. O servidor, o login e o painel do restaurante são as próximas etapas.
 
+## Link do Site
+[InsanoBurguer](https://projeto-bizu-lanches.vercel.app/)
+
 ## 📋 Índice
 
 - [Funcionalidades](#funcionalidades)
@@ -70,10 +73,10 @@ Não é preciso instalar dependências.
 
 1. Clone o repositório:
 
-   ```bash
-   git clone https://github.com/giansordi/Projeto-Bizu-Lanches.git
-   cd Projeto-Bizu-Lanches
-   ```
+    ```bash
+    git clone https://github.com/giansordi/Projeto-Bizu-Lanches.git
+    cd Projeto-Bizu-Lanches
+    ```
 
 2. Abra a pasta no VS Code e inicie o `index.html` com a extensão **Live Server**.
 
@@ -85,9 +88,9 @@ Os dados do recebedor ficam no início do arquivo `js/sacola.js`:
 
 ```js
 const PIX = {
-  chave: '',              // sua chave Pix
-  nome: 'InsanoBurguer',  // até 25 letras, sem acento
-  cidade: 'SUA CIDADE',   // até 15 letras, sem acento
+    chave: '',              // sua chave Pix
+    nome: 'InsanoBurguer',  // até 25 letras, sem acento
+    cidade: 'SUA CIDADE',   // até 15 letras, sem acento
 };
 ```
 
@@ -166,4 +169,4 @@ Regras:
 
 ## Autor
 
-Feito por [giansordi](https://github.com/giansordi).
+Feito por [giansordi](https://github.com/giansordi) e [echavescms-eng](https://github.com/echavescms-eng).
