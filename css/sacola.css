@@ -1,0 +1,551 @@
+/* ==========================================================
+   Sacola – InsanoBurguer
+   Painel lateral da sacola. Inclua em todas as páginas.
+   ========================================================== */
+
+:root {
+  --sc-fundo: #15110F;
+  --sc-card: #221C19;
+  --sc-borda: #3A302B;
+  --sc-texto: #F5EFE8;
+  --sc-texto-suave: #B8ADA4;
+  --sc-destaque: #FFB800;
+  --sc-botao: #FF8A3D;   /* mesmo laranja do botão "Sacola" */
+}
+
+/* Trava a rolagem da página com a sacola aberta */
+body.sacola-sem-rolagem {
+  overflow: hidden;
+}
+
+/* Pulinho no botão "Sacola" quando um item é adicionado */
+.btn-bag.sacola-pulo {
+  animation: sacola-pulo 0.4s ease;
+}
+
+@keyframes sacola-pulo {
+  0%, 100% { transform: scale(1); }
+  40%      { transform: scale(1.12); }
+}
+
+/* ---------- Fundo escurecido ---------- */
+.sacola-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sacola-overlay.aberta {
+  opacity: 1;
+}
+
+/* ---------- Painel ---------- */
+.sacola-painel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  background: var(--sc-fundo);
+  color: var(--sc-texto);
+  border-left: 1px solid var(--sc-borda);
+  font-family: "Inter", system-ui, sans-serif;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+
+.sacola-painel.aberta {
+  transform: translateX(0);
+}
+
+.sacola-overlay[hidden],
+.sacola-painel[hidden],
+.sacola-painel [hidden] {
+  display: none;
+}
+
+.sacola-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--sc-borda);
+}
+
+.sacola-cabecalho h2 {
+  flex: 1;
+  margin: 0;
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 1.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.sacola-fechar,
+.sacola-voltar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--sc-texto);
+  background: transparent;
+  border: 1px solid var(--sc-borda);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sacola-fechar:hover,
+.sacola-voltar:hover {
+  border-color: var(--sc-botao);
+}
+
+/* Cada tela ocupa o espaço abaixo do cabeçalho */
+.sacola-tela {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Sacola vazia ---------- */
+.sacola-vazia {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--sc-texto-suave);
+}
+
+.sacola-vazia-icone {
+  font-size: 3rem;
+}
+
+.sacola-vazia p {
+  margin: 0;
+}
+
+.sacola-btn-secundario {
+  color: var(--sc-texto);
+  border: 1px solid var(--sc-borda);
+  border-radius: 999px;
+  padding: 10px 20px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sacola-btn-secundario:hover {
+  border-color: var(--sc-botao);
+}
+
+/* ---------- Lista de itens ---------- */
+.sacola-lista {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 8px 24px;
+}
+
+.sacola-item {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 14px;
+  align-items: start;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--sc-borda);
+}
+
+.sacola-item-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--sc-card);
+}
+
+.sacola-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sacola-item-nome {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+}
+
+.sacola-item-preco {
+  margin: 0;
+  color: var(--sc-destaque);
+  font-weight: 600;
+}
+
+.sacola-qtd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  width: fit-content;
+  border: 1px solid var(--sc-borda);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.sacola-qtd button {
+  width: 30px;
+  height: 30px;
+  font-size: 1.1rem;
+  color: var(--sc-texto);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sacola-qtd button:hover {
+  background: var(--sc-card);
+}
+
+.sacola-qtd span {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.sacola-item-remover {
+  font-size: 0.8rem;
+  color: var(--sc-texto-suave);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 4px 0;
+}
+
+.sacola-item-remover:hover {
+  color: var(--sc-botao);
+}
+
+/* ---------- Rodapé: total + botões ---------- */
+.sacola-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 24px;
+  border-top: 1px solid var(--sc-borda);
+}
+
+.sacola-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.05rem;
+}
+
+.sacola-total strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.5rem;
+  color: var(--sc-destaque);
+}
+
+.sacola-btn-principal {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--sc-fundo);
+  background: var(--sc-botao);
+  border: 0;
+  border-radius: 999px;
+  padding: 14px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.sacola-btn-principal:hover {
+  filter: brightness(1.08);
+}
+
+.sacola-limpar {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--sc-texto-suave);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.sacola-limpar:hover {
+  color: var(--sc-texto);
+}
+
+/* ==========================================================
+   TELA 2 – Pagamento
+   ========================================================== */
+.pagamento-conteudo {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 24px;
+}
+
+.pagamento-rotulo {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sc-texto-suave);
+}
+
+/* Código do pedido em destaque */
+.pagamento-codigo-box {
+  background: var(--sc-card);
+  border: 1px dashed var(--sc-botao);
+  border-radius: 16px;
+  padding: 16px 18px;
+  text-align: center;
+}
+
+.pagamento-codigo-linha {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 8px;
+}
+
+.pagamento-codigo {
+  font-family: "Space Grotesk", monospace;
+  font-size: 1.9rem;
+  letter-spacing: 0.06em;
+  color: var(--sc-botao);
+}
+
+.pagamento-aviso {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sc-texto);
+}
+
+/* Botão de copiar (código e Pix) */
+.pagamento-copiar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--sc-texto);
+  background: transparent;
+  border: 1px solid var(--sc-borda);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.pagamento-copiar:hover {
+  border-color: var(--sc-botao);
+}
+
+.pagamento-copiar.copiado::after {
+  content: "Copiado!";
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: #3FB950;
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+/* QR Code */
+.pagamento-qr-area {
+  text-align: center;
+}
+
+.pagamento-qr-titulo {
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+.pagamento-qr {
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+  padding: 14px;
+  background: #fff;      /* QR precisa de fundo claro para ser lido */
+  border-radius: 16px;
+}
+
+.pagamento-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pagamento-qr-carregando {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.pagamento-qr-instrucao {
+  margin: 12px 0 4px;
+  font-size: 0.85rem;
+  color: var(--sc-texto-suave);
+}
+
+.pagamento-total {
+  margin: 0;
+}
+
+.pagamento-total strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.3rem;
+  color: var(--sc-destaque);
+}
+
+/* Pix copia e cola */
+.pagamento-copia-cola-linha {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pagamento-pix {
+  flex: 1;
+  min-width: 0;
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--sc-texto-suave);
+  background: var(--sc-card);
+  border: 1px solid var(--sc-borda);
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+/* Resumo dos itens */
+.pagamento-resumo {
+  border-top: 1px solid var(--sc-borda);
+  padding-top: 14px;
+}
+
+.pagamento-resumo summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pagamento-resumo-lista {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.pagamento-resumo-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.9rem;
+  color: var(--sc-texto-suave);
+}
+
+/* ==========================================================
+   TELA 3 – Pedido finalizado
+   ========================================================== */
+.sucesso-conteudo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.sucesso-icone {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  color: #fff;
+  background: #3FB950;
+  border-radius: 50%;
+  animation: sucesso-entrada 0.4s ease;
+}
+
+@keyframes sucesso-entrada {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.sucesso-titulo {
+  margin: 8px 0 0;
+  font-family: "Anton", Impact, sans-serif;
+  font-weight: 400;
+  font-size: 2rem;
+  text-transform: uppercase;
+}
+
+.sucesso-titulo:focus {
+  outline: none;
+}
+
+.sucesso-texto {
+  margin: 0;
+  color: var(--sc-texto-suave);
+}
+
+.sucesso-texto strong {
+  color: var(--sc-texto);
+}
+
+.sucesso-codigo-box {
+  margin-top: 12px;
+  background: var(--sc-card);
+  border: 1px dashed var(--sc-botao);
+  border-radius: 16px;
+  padding: 14px 28px;
+}
+
+.sucesso-codigo {
+  display: block;
+  margin-top: 4px;
+  font-family: "Space Grotesk", monospace;
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  color: var(--sc-botao);
+}
+
+.sacola-painel button:focus-visible,
+.sacola-painel a:focus-visible {
+  outline: 2px solid var(--sc-destaque);
+  outline-offset: 2px;
+}
