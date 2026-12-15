@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hamburguer Artesanal</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/sacola.css">
+    <link rel="stylesheet" href="css/meus-pedidos.css">
     <link rel="stylesheet" href="css/bannerheroart.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +51,33 @@
 </header>
 <!----------------------------Meus Pedidos------------------------------>
 
+<main class="meus-pedidos">
+<section class="mp-container" aria-labelledby="mp-titulo">
+
+    <div class="mp-topo">
+    <span class="mp-tag">Acompanhamento</span>
+    <h1 id="mp-titulo" class="mp-titulo">Meus Pedidos</h1>
+    <p class="mp-subtitulo">Insira o código do pedido para poder acompanhá-lo em tempo real!</p>
+    </div>
+
+    <form class="mp-busca" id="mp-busca" role="search" autocomplete="off">
+    <label class="mp-busca-campo">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="sr-only">Código do pedido</span>
+        <input type="text" id="mp-codigo" placeholder="Ex.: IB-7K3Q9P" maxlength="12" spellcheck="false">
+    </label>
+    <button type="submit" class="mp-busca-botao" href="rastreiopedido.html">Acompanhar</button>
+    </form>
+
+    <div id="mp-recentes" class="mp-recentes" hidden>
+    <span>Pedidos feitos neste navegador:</span>
+    <div class="mp-recentes-lista"></div>
+    </div>
+
+    <div id="mp-resultado" class="mp-resultado" aria-live="polite"></div>
+
+</section>
+</main>
 
 
 <!---------------------------------------- Rodapé do site -------------------------------->
@@ -102,6 +131,9 @@
 </div>
 </footer>
 
+<script src="js/pedidos.js" defer></script>
+<script src="js/meus-pedidos.js" defer></script>
+<script src="js/sacola.js" defer></script>
 <script src="js/script.js" defer></script>
 <script src="js/bannerheroart.js" defer></script>
 </body>

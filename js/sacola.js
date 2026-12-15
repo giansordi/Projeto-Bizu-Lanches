@@ -252,12 +252,12 @@
         </div>
       </div>
 
-        <footer class="sacola-rodape">
-        <a href="${PAGINA_MEUS_PEDIDOS}" class="sacola-btn-principal">Ir para Meus Pedidos</a>
+      <footer class="sacola-rodape">
+        <a href="${PAGINA_MEUS_PEDIDOS}" class="sacola-btn-principal sucesso-link-pedidos">Ir para Meus Pedidos</a>
         <button type="button" class="sacola-limpar sucesso-continuar">Continuar comprando</button>
-    </footer>
-        </section>
-    `;
+      </footer>
+    </section>
+  `;
 
   document.body.append(overlay, painel);
 
@@ -447,12 +447,22 @@
     if (!pedidoAtual) return;
 
     const pedidos = ler(CHAVE_PEDIDOS);
+    const agora = new Date().toISOString();
+    const numero = Math.max(0, ...pedidos.map((p) => p.numero || 0)) + 1;
     pedidos.unshift({
       ...pedidoAtual,
-      data: new Date().toISOString(),
-      status: 'Aguardando confirmação',
+      numero,                                       // "Pedido 1", "Pedido 2"...
+      data: agora,
+      status: 'recebido',                           // mesmo padrão do js/pedidos.js
+      historico: [{ status: 'recebido', data: agora }],
     });
     gravar(CHAVE_PEDIDOS, pedidos);
+    document.dispatchEvent(new CustomEvent('pedidos:mudou'));
+
+    // Link "Ir para Meus Pedidos" já abre este pedido.
+    // Usa "#código" (e não "?codigo=") porque funciona também abrindo
+    // o site direto da pasta (file:///...), sem servidor.
+    $('.sucesso-link-pedidos').href = `${PAGINA_MEUS_PEDIDOS}#${pedidoAtual.codigo}`;
 
     // Avisa a página (útil para a futura "Meus Pedidos")
     document.dispatchEvent(new CustomEvent('sacola:pedido-finalizado', { detail: pedidoAtual }));
