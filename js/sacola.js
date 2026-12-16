@@ -1,6 +1,6 @@
 
 
-import { db } from "../firebase-config.js";
+import { db } from "../js/firebase-config.js";
 import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 /* ==========================================================
    Sacola – InsanoBurguer
