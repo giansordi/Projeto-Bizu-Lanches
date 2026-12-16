@@ -59,11 +59,18 @@ Projeto-Bizu-Lanches/
 │   ├── cardapio.js         # Busca, ordenação e lista de produtos
 │   ├── meus-pedidos.js
 │   ├── pedidos.js
+|   ├── firebase-config.js
 │   └── sacola.js           # Sacola, Pix e finalização do pedido
 ├── index.html              # Página inicial
+├── admin.html
 ├── cardapio.html
 ├── meus-pedidos.html
 ├── sobrenos.html
+├── rastreiopedido.html
+├── .gitignore
+├── database.rules.json
+├── package.json
+├── package-lock.json
 └── README.md
 ```
 
