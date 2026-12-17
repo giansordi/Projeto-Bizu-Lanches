@@ -24,10 +24,10 @@
   // Se a página não tiver a seção do cardápio, não faz nada
   if (!lista) return;
 
-  let todos = [];        // todos os hambúrgueres vindos da API
-  let filtrados = [];    // resultado depois da busca + ordenação
-  let exibidos = 0;      // quantos cards estão na tela
-  let ordemAtual = '';   // '', 'price-asc', 'price-desc', 'rate-desc'
+  let todos = []; // todos os hambúrgueres vindos da API
+  let filtrados = []; // resultado depois da busca + ordenação
+  let exibidos = 0; // quantos cards estão na tela
+  let ordemAtual = ''; // '', 'price-asc', 'price-desc', 'rate-desc'
   let termoBusca = '';
 
   // Os preços da API são números simples; aqui exibimos no formato brasileiro
@@ -102,7 +102,7 @@
 
   // Chamado quando clicam em "Adicionar pedido".
   // Dispara o evento "cardapio:adicionar" com os dados do hambúrguer,
-  // que será usado pela sacola no próximo passo.
+  // que o sacola.js escuta para colocar o item na sacola.
   function adicionarPedido(burger, botao) {
     document.dispatchEvent(
       new CustomEvent('cardapio:adicionar', {
@@ -112,7 +112,7 @@
           preco: Number(burger.price),
           img: burger.img,
         },
-      })
+      }),
     );
 
     // Retorno visual rápido no botão
@@ -167,6 +167,7 @@
     if (botaoMais) botaoMais.hidden = exibidos >= filtrados.length;
   }
 
+  // Baixa o cardápio da API e mostra na tela
   async function carregar() {
     status.textContent = 'Carregando cardápio...';
     if (botaoMais) botaoMais.hidden = true;
@@ -227,7 +228,7 @@
           mostrarMais();
         }
       },
-      { rootMargin: '300px 0px' } // começa a carregar um pouco antes de chegar no fim
+      { rootMargin: '300px 0px' }, // começa a carregar um pouco antes de chegar no fim
     );
     observador.observe(sentinela);
   }

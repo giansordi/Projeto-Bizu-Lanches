@@ -1,14 +1,12 @@
 /* ==========================================================
    Pedidos – InsanoBurguer
    Base compartilhada dos pedidos: status, regras e dados.
-   Usada pela página "Meus Pedidos" e, depois, pelo painel do
-   administrador.
+   Usada pela página "Meus Pedidos".
 
-   Os pedidos ficam no localStorage do navegador (site de
-   apresentação). Qualquer aba/janela do mesmo navegador enxerga
-   os mesmos pedidos, e as mudanças aparecem em tempo real.
+   Aqui fica a cópia local (localStorage) dos pedidos feitos neste
+   navegador. O status oficial vem do Firebase, pelo meus-pedidos.js.
 
-   Para testar mudanças de status pelo console do navegador (F12):
+   Para testar a cópia local pelo console do navegador (F12):
      Pedidos.avancar('IB-XXXXXX')   → vai para o próximo status
      Pedidos.cancelar('IB-XXXXXX')  → cancela (se ainda não foi entregue)
    ========================================================== */
@@ -18,12 +16,20 @@ window.Pedidos = (() => {
 
   // ---------- Status ----------
   const STATUS = {
-    recebido:   { rotulo: 'Recebido',                mensagem: 'Recebemos seu pedido!',               icone: '📋' },
-    em_preparo: { rotulo: 'Em preparo',              mensagem: 'Seu hambúrguer está sendo preparado', icone: '🔥' },
-    saiu:       { rotulo: 'Saiu do estabelecimento', mensagem: 'Seu pedido saiu da hamburgueria',     icone: '🛍️' },
-    em_rota:    { rotulo: 'Em rota de entrega',      mensagem: 'O entregador está a caminho',         icone: '🛵' },
-    entregue:   { rotulo: 'Entregue',                mensagem: 'Bom apetite!',                        icone: '🍔' },
-    cancelado:  { rotulo: 'Cancelado',               mensagem: 'Pedido cancelado',                    icone: '✖️' },
+    recebido: { rotulo: 'Recebido', mensagem: 'Recebemos seu pedido!', icone: '📋' },
+    em_preparo: {
+      rotulo: 'Em preparo',
+      mensagem: 'Seu hambúrguer está sendo preparado',
+      icone: '🔥',
+    },
+    saiu: {
+      rotulo: 'Saiu do estabelecimento',
+      mensagem: 'Seu pedido saiu da hamburgueria',
+      icone: '🛍️',
+    },
+    em_rota: { rotulo: 'Em rota de entrega', mensagem: 'O entregador está a caminho', icone: '🛵' },
+    entregue: { rotulo: 'Entregue', mensagem: 'Bom apetite!', icone: '🍔' },
+    cancelado: { rotulo: 'Cancelado', mensagem: 'Pedido cancelado', icone: '✖️' },
   };
 
   // Ordem normal do pedido (cancelado fica de fora: é um desvio)
@@ -86,7 +92,9 @@ window.Pedidos = (() => {
 
   // Aceita "ib-yumwch", "YUMWCH", " IB YUMWCH " etc.
   function formatarCodigo(texto) {
-    const limpo = String(texto || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const limpo = String(texto || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '');
     const semPrefixo = limpo.startsWith('IB') && limpo.length > 6 ? limpo.slice(2) : limpo;
     return semPrefixo ? `IB-${semPrefixo}` : '';
   }

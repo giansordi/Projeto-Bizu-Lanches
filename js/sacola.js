@@ -1,7 +1,3 @@
-
-
-import { db } from "../js/firebase-config.js";
-import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 /* ==========================================================
    Sacola – InsanoBurguer
    - Recebe os itens do cardápio (evento "cardapio:adicionar")
@@ -11,19 +7,21 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
        1. Sacola     → itens, quantidades e total
        2. Pagamento  → QR Code Pix + código do pedido
        3. Finalizado → confirmação e link para "Meus Pedidos"
-   - Ao finalizar, o pedido é salvo em "insanoburguer:pedidos",
-     que a futura página "Meus Pedidos" vai ler.
+   - Ao finalizar, o pedido é gravado no Firebase e também no
+     navegador ("insanoburguer:pedidos"), para o Meus Pedidos.
 
    Inclua este arquivo em TODAS as páginas que têm o cabeçalho.
    O painel é criado aqui pelo JS, não precisa mexer no HTML.
    ========================================================== */
+import { db } from '../js/firebase-config.js';
+import { ref, update } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 
 (() => {
   // ---------- Configuração ----------
   const PIX = {
-    chave: '',                 // sua chave Pix (CPF, CNPJ, e-mail, telefone +55... ou aleatória)
-    nome: 'InsanoBurguer',     // nome do recebedor (até 25 letras, sem acento)
-    cidade: 'SUA CIDADE',      // cidade do recebedor (até 15 letras, sem acento)
+    chave: '', // sua chave Pix (CPF, CNPJ, e-mail, telefone +55... ou aleatória)
+    nome: 'InsanoBurguer', // nome do recebedor (até 25 letras, sem acento)
+    cidade: 'SUA CIDADE', // cidade do recebedor (até 15 letras, sem acento)
   };
   const PAGINA_MEUS_PEDIDOS = 'meus-pedidos.html';
   const CHAVE_SACOLA = 'insanoburguer:sacola';
@@ -58,9 +56,11 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
   let itens = ler(CHAVE_SACOLA);
   let pedidoAtual = null; // pedido em pagamento (ainda não finalizado)
 
+  // ---------- Itens da sacola ----------
   const totalItens = () => itens.reduce((soma, i) => soma + i.qtd, 0);
   const totalPreco = () => itens.reduce((soma, i) => soma + i.preco * i.qtd, 0);
 
+  // Soma 1 se o item já estiver na sacola; senão, adiciona
   function adicionar(produto) {
     const existente = itens.find((i) => i.id === produto.id);
     if (existente) {
@@ -72,6 +72,7 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
     animarBotao();
   }
 
+  // Aumenta ou diminui a quantidade; ao chegar a zero, remove o item
   function alterarQuantidade(id, diferenca) {
     const item = itens.find((i) => i.id === id);
     if (!item) return;
@@ -105,11 +106,11 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
   }
 
   // ---------- Pix "copia e cola" (padrão BR Code do Banco Central) ----------
-  const semAcento = (texto) =>
-    String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const semAcento = (texto) => String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
   const campo = (id, valor) => id + String(valor.length).padStart(2, '0') + valor;
 
+  // Código verificador exigido no fim do Pix
   function crc16(texto) {
     let crc = 0xffff;
     for (let i = 0; i < texto.length; i++) {
@@ -287,6 +288,7 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
 
   let telaAtual = 'sacola';
 
+  // Mostra uma das 3 telas do painel e esconde as outras
   function mostrarTela(nome) {
     telaAtual = nome;
     telas.forEach((t) => {
@@ -297,6 +299,7 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
   }
 
   // ---------- Tela 1: Sacola ----------
+  // Monta a linha de um item na lista
   function criarItem(item) {
     const li = document.createElement('li');
     li.className = 'sacola-item';
@@ -354,6 +357,7 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
     return li;
   }
 
+  // Salva a sacola e redesenha o botão, a lista e o total
   function atualizar({ salvar = true } = {}) {
     if (salvar) gravar(CHAVE_SACOLA, itens);
 
@@ -376,6 +380,7 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
   }
 
   // ---------- Tela 2: Pagamento ----------
+  // Cria o pedido, gera o código e mostra o QR Code
   async function irParaPagamento() {
     if (itens.length === 0) return;
 
@@ -399,13 +404,15 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
         valor.textContent = formatarPreco(i.preco * i.qtd);
         li.append(nome, valor);
         return li;
-      })
+      }),
     );
 
     const pix = gerarPix(total, pedidoAtual.codigo);
     $('.pagamento-pix').value = pix;
     if (!PIX.chave) {
-      console.warn('[Sacola] Configure PIX.chave no sacola.js para o QR Code receber pagamentos de verdade.');
+      console.warn(
+        '[Sacola] Configure PIX.chave no sacola.js para o QR Code receber pagamentos de verdade.',
+      );
     }
 
     const areaQr = $('.pagamento-qr');
@@ -427,6 +434,7 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
     }
   }
 
+  // Copia o texto e mostra o retorno visual no botão
   async function copiar(texto, botao) {
     try {
       await navigator.clipboard.writeText(texto);
@@ -447,104 +455,98 @@ import { ref, update } from "https://www.gstatic.com/firebasejs/11.10.0/firebase
   }
 
   // ---------- Tela 3: Pedido finalizado ----------
-  
-async function confirmarPedido() {
-  if (!pedidoAtual) return;
 
-  const botao = $('.pagamento-confirmar');
-  botao.disabled = true;
-  botao.textContent = 'Registrando pedido...';
+  // Registra o pedido no Firebase e mostra a confirmação
+  async function confirmarPedido() {
+    if (!pedidoAtual) return;
 
-  try {
-    const codigo = pedidoAtual.codigo;
-    const agora = Date.now();
+    const botao = $('.pagamento-confirmar');
+    botao.disabled = true;
+    botao.textContent = 'Registrando pedido...';
 
-    const pedidos = ler(CHAVE_PEDIDOS);
-    const numero = Math.max(0, ...pedidos.map((p) => p.numero || 0)) + 1;
+    try {
+      const codigo = pedidoAtual.codigo;
+      const agora = Date.now();
 
-    // Descrição dos produtos para o painel administrativo
-    const produto = pedidoAtual.itens
-      .map((item) => `${item.qtd}x ${item.nome}`)
-      .join(' + ');
+      const pedidos = ler(CHAVE_PEDIDOS);
+      const numero = Math.max(0, ...pedidos.map((p) => p.numero || 0)) + 1;
 
-    // Dados completos do pedido
-    const pedidoFirebase = {
-      code: codigo,
-      customer: 'Cliente',
-      product: produto,
-      items: pedidoAtual.itens.map(({ id, nome, preco, qtd }) => ({
-        id,
-        nome,
-        preco,
-        qtd
-      })),
-      total: pedidoAtual.total,
-      status: 'recebido',
-      createdAt: agora,
-      updatedAt: agora
-    };
+      // Descrição dos produtos para o painel administrativo
+      const produto = pedidoAtual.itens.map((item) => `${item.qtd}x ${item.nome}`).join(' + ');
 
-    // Dados públicos para acompanhamento
-    const trackingFirebase = {
-      code: codigo,
-      product: produto,
-      status: 'recebido',
-      etaMinutes: 40,
-      estimatedDeliveryAt: agora + 40 * 60000,
-      updatedAt: agora
-    };
-
-    // Grava os dois registros no Firebase
-    await update(ref(db), {
-      [`orders/${codigo}`]: pedidoFirebase,
-      [`tracking/${codigo}`]: trackingFirebase
-    });
-
-    // Mantém também o histórico local do cliente
-    pedidos.unshift({
-      ...pedidoAtual,
-      numero,
-      data: new Date(agora).toISOString(),
-      status: 'recebido',
-      historico: [{
+      // Dados completos do pedido
+      const pedidoFirebase = {
+        code: codigo,
+        customer: 'Cliente',
+        product: produto,
+        items: pedidoAtual.itens.map(({ id, nome, preco, qtd }) => ({
+          id,
+          nome,
+          preco,
+          qtd,
+        })),
+        total: pedidoAtual.total,
         status: 'recebido',
-        data: new Date(agora).toISOString()
-      }]
-    });
+        createdAt: agora,
+        updatedAt: agora,
+      };
 
-    gravar(CHAVE_PEDIDOS, pedidos);
-    document.dispatchEvent(new CustomEvent('pedidos:mudou'));
+      // Dados públicos para acompanhamento
+      const trackingFirebase = {
+        code: codigo,
+        product: produto,
+        status: 'recebido',
+        etaMinutes: 40,
+        estimatedDeliveryAt: agora + 40 * 60000,
+        updatedAt: agora,
+      };
 
-    $('.sucesso-link-pedidos').href =
-      `${PAGINA_MEUS_PEDIDOS}#${codigo}`;
+      // Grava os dois registros no Firebase
+      await update(ref(db), {
+        [`orders/${codigo}`]: pedidoFirebase,
+        [`tracking/${codigo}`]: trackingFirebase,
+      });
 
-    document.dispatchEvent(
-      new CustomEvent('sacola:pedido-finalizado', {
-        detail: pedidoAtual
-      })
-    );
+      // Mantém também o histórico local do cliente
+      pedidos.unshift({
+        ...pedidoAtual,
+        numero,
+        data: new Date(agora).toISOString(),
+        status: 'recebido',
+        historico: [
+          {
+            status: 'recebido',
+            data: new Date(agora).toISOString(),
+          },
+        ],
+      });
 
-    $('.sucesso-codigo').textContent = codigo;
+      gravar(CHAVE_PEDIDOS, pedidos);
+      document.dispatchEvent(new CustomEvent('pedidos:mudou'));
 
-    pedidoAtual = null;
-    limpar();
-    mostrarTela('sucesso');
-    $('.sucesso-titulo').focus();
+      $('.sucesso-link-pedidos').href = `${PAGINA_MEUS_PEDIDOS}#${codigo}`;
 
-  } catch (erro) {
-    console.error('[Sacola] Erro ao registrar pedido:', erro);
+      document.dispatchEvent(
+        new CustomEvent('sacola:pedido-finalizado', {
+          detail: pedidoAtual,
+        }),
+      );
 
-    alert(
-      'Não foi possível registrar seu pedido. ' +
-      'Verifique sua conexão e tente novamente.'
-    );
+      $('.sucesso-codigo').textContent = codigo;
 
-  } finally {
-    botao.disabled = false;
-    botao.textContent = 'Pedido finalizado';
+      pedidoAtual = null;
+      limpar();
+      mostrarTela('sucesso');
+      $('.sucesso-titulo').focus();
+    } catch (erro) {
+      console.error('[Sacola] Erro ao registrar pedido:', erro);
+
+      alert('Não foi possível registrar seu pedido. ' + 'Verifique sua conexão e tente novamente.');
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'Pedido finalizado';
+    }
   }
-}
-
 
   // ---------- Abrir / fechar ----------
   function abrir() {

@@ -1,15 +1,15 @@
-
-import { db } from "./firebase-config.js";
-import {
-  ref,
-  onValue
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+/* ==========================================================
+   Meus Pedidos – InsanoBurguer
+   Busca um pedido pelo código e mostra o andamento em tempo
+   real, com os dados do Firebase.
+   Precisa do pedidos.js carregado antes.
+   ========================================================== */
+import { db } from './firebase-config.js';
+import { ref, onValue } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 
 (() => {
   if (!window.Pedidos) {
-    console.error(
-      '[Meus Pedidos] O arquivo pedidos.js precisa ser carregado antes.'
-    );
+    console.error('[Meus Pedidos] O arquivo pedidos.js precisa ser carregado antes.');
     return;
   }
 
@@ -22,17 +22,20 @@ import {
 
   if (!form || !resultado) return;
 
+  // ---------- Estado da página ----------
   let codigoAtual = null;
   let statusAnterior = null;
   let pararAcompanhamento = null;
   let pedidoLocalAtual = null;
 
+  // ---------- Formatação ----------
   const formatarPreco = (valor) =>
     Number(valor || 0).toLocaleString('pt-BR', {
       style: 'currency',
-      currency: 'BRL'
+      currency: 'BRL',
     });
 
+  // Aceita data em número (Firebase) ou em texto (navegador)
   function converterData(valor) {
     if (!valor) return new Date().toISOString();
     if (typeof valor === 'number') {
@@ -47,28 +50,29 @@ import {
       month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
 
   const formatarHora = (valor) =>
     new Date(converterData(valor)).toLocaleTimeString('pt-BR', {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
 
   function formatarPrevisao(timestamp) {
-  if (!timestamp) return 'A definir';
+    if (!timestamp) return 'A definir';
 
-  const data = new Date(timestamp);
+    const data = new Date(timestamp);
 
-  if (Number.isNaN(data.getTime())) return 'A definir';
+    if (Number.isNaN(data.getTime())) return 'A definir';
 
-  return data.toLocaleTimeString('pt-BR', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
+    return data.toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
 
+  // Atalho para criar um elemento com classe e texto
   function el(tag, classe, texto) {
     const elemento = document.createElement(tag);
     if (classe) elemento.className = classe;
@@ -86,12 +90,13 @@ import {
       saiu: 'saiu',
       em_rota: 'em_rota',
       entregue: 'entregue',
-      cancelado: 'cancelado'
+      cancelado: 'cancelado',
     };
 
     return mapa[status] || 'recebido';
   }
 
+  // ---------- Montagem da tela ----------
   function criarLinhaDoTempo(pedido) {
     const lista = el('ol', 'mp-timeline');
     const cancelado = pedido.status === 'cancelado';
@@ -105,9 +110,7 @@ import {
     const alcancados = FLUXO.filter((s) => horarios[s]);
     const ultimoAlcancado = alcancados[alcancados.length - 1];
 
-    const indiceAtual = FLUXO.indexOf(
-      cancelado ? ultimoAlcancado : pedido.status
-    );
+    const indiceAtual = FLUXO.indexOf(cancelado ? ultimoAlcancado : pedido.status);
 
     FLUXO.forEach((chave, i) => {
       let estado = 'pendente';
@@ -135,14 +138,10 @@ import {
       if (estado === 'concluida') marcador.textContent = '✓';
 
       const textos = el('div', 'mp-etapa-textos');
-      textos.append(
-        el('span', 'mp-etapa-nome', STATUS[chave].rotulo)
-      );
+      textos.append(el('span', 'mp-etapa-nome', STATUS[chave].rotulo));
 
       if (horarios[chave]) {
-        textos.append(
-          el('span', 'mp-etapa-hora', formatarHora(horarios[chave]))
-        );
+        textos.append(el('span', 'mp-etapa-hora', formatarHora(horarios[chave])));
       }
 
       item.append(marcador, textos);
@@ -157,14 +156,10 @@ import {
       marcador.setAttribute('aria-hidden', 'true');
 
       const textos = el('div', 'mp-etapa-textos');
-      textos.append(
-        el('span', 'mp-etapa-nome', STATUS.cancelado.rotulo)
-      );
+      textos.append(el('span', 'mp-etapa-nome', STATUS.cancelado.rotulo));
 
       if (horarios.cancelado) {
-        textos.append(
-          el('span', 'mp-etapa-hora', formatarHora(horarios.cancelado))
-        );
+        textos.append(el('span', 'mp-etapa-hora', formatarHora(horarios.cancelado)));
       }
 
       item.append(marcador, textos);
@@ -174,6 +169,7 @@ import {
     return lista;
   }
 
+  // Monta o card completo do pedido
   function mostrarPedido(pedido, { animar = false } = {}) {
     const info = STATUS[pedido.status] || STATUS.recebido;
 
@@ -184,11 +180,7 @@ import {
 
     identificacao.append(
       el('h2', 'mp-pedido-numero', `Pedido ${pedido.numero || pedido.codigo}`),
-      el(
-        'p',
-        'mp-pedido-meta',
-        `${pedido.codigo} · ${formatarData(pedido.data)}`
-      )
+      el('p', 'mp-pedido-meta', `${pedido.codigo} · ${formatarData(pedido.data)}`),
     );
 
     const aoVivo = el('span', 'mp-ao-vivo', 'Atualizando em tempo real');
@@ -204,29 +196,25 @@ import {
     const textos = el('div');
     textos.append(
       el('span', 'mp-badge', info.rotulo),
-      el('p', 'mp-destaque-mensagem', info.mensagem)
+      el('p', 'mp-destaque-mensagem', info.mensagem),
     );
 
     destaque.append(icone, textos);
 
     // Previsão de entrega
-const previsao = el('div', 'mp-previsao-entrega');
+    const previsao = el('div', 'mp-previsao-entrega');
 
-const previsaoTitulo = el(
-  'span',
-  'mp-previsao-titulo',
-  'Previsão de entrega'
-);
+    const previsaoTitulo = el('span', 'mp-previsao-titulo', 'Previsão de entrega');
 
-const previsaoValor = el(
-  'strong',
-  'mp-previsao-valor',
-  pedido.status === 'entregue'
-    ? 'Pedido entregue'
-    : formatarPrevisao(pedido.estimatedDeliveryAt)
-);
+    const previsaoValor = el(
+      'strong',
+      'mp-previsao-valor',
+      pedido.status === 'entregue'
+        ? 'Pedido entregue'
+        : formatarPrevisao(pedido.estimatedDeliveryAt),
+    );
 
-previsao.append(previsaoTitulo, previsaoValor);
+    previsao.append(previsaoTitulo, previsaoValor);
 
     const itens = el('div', 'mp-itens');
     itens.append(el('h3', 'mp-itens-titulo', 'Itens do pedido'));
@@ -239,32 +227,21 @@ previsao.append(previsaoTitulo, previsaoValor);
 
         li.append(
           el('span', '', `${i.qtd}x ${i.nome}`),
-          el('span', '', formatarPreco(i.preco * i.qtd))
+          el('span', '', formatarPreco(i.preco * i.qtd)),
         );
 
         listaItens.append(li);
       });
     } else {
-      listaItens.append(
-        el('li', '', 'Detalhes dos produtos não disponíveis neste dispositivo.')
-      );
+      listaItens.append(el('li', '', 'Detalhes dos produtos não disponíveis neste dispositivo.'));
     }
 
     const total = el('p', 'mp-itens-total');
-    total.append(
-      el('span', '', 'Total'),
-      el('strong', '', formatarPreco(pedido.total))
-    );
+    total.append(el('span', '', 'Total'), el('strong', '', formatarPreco(pedido.total)));
 
     itens.append(listaItens, total);
 
-    card.append(
-    cabecalho,
-    destaque,
-    previsao,
-    criarLinhaDoTempo(pedido),
-    itens
-     );
+    card.append(cabecalho, destaque, previsao, criarLinhaDoTempo(pedido), itens);
 
     resultado.replaceChildren(card);
   }
@@ -277,15 +254,13 @@ previsao.append(previsaoTitulo, previsaoValor);
       el(
         'p',
         'mp-aviso-titulo',
-        codigo
-          ? `Não encontramos o pedido ${codigo}.`
-          : 'Digite o código do pedido.'
+        codigo ? `Não encontramos o pedido ${codigo}.` : 'Digite o código do pedido.',
       ),
       el(
         'p',
         'mp-aviso-texto',
-        'Confira se o código está certo. Ele aparece na tela de pagamento, no formato IB-XXXXXX.'
-      )
+        'Confira se o código está certo. Ele aparece na tela de pagamento, no formato IB-XXXXXX.',
+      ),
     );
 
     resultado.replaceChildren(aviso);
@@ -297,11 +272,7 @@ previsao.append(previsaoTitulo, previsaoValor);
     aviso.append(
       el('span', 'mp-aviso-icone', '⚠️'),
       el('p', 'mp-aviso-titulo', 'Não foi possível consultar o pedido.'),
-      el(
-        'p',
-        'mp-aviso-texto',
-        'Verifique sua conexão e tente novamente.'
-      )
+      el('p', 'mp-aviso-texto', 'Verifique sua conexão e tente novamente.'),
     );
 
     resultado.replaceChildren(aviso);
@@ -343,9 +314,7 @@ previsao.append(previsaoTitulo, previsaoValor);
     if (pedidoLocalAtual) {
       mostrarPedido(pedidoLocalAtual);
     } else {
-      resultado.replaceChildren(
-        el('div', 'mp-aviso', 'Consultando pedido...')
-      );
+      resultado.replaceChildren(el('div', 'mp-aviso', 'Consultando pedido...'));
     }
 
     // Escuta as mudanças do Firebase em tempo real.
@@ -370,29 +339,27 @@ previsao.append(previsaoTitulo, previsaoValor);
 
         statusAnterior = status;
 
-        const historico = [
-          ...(pedidoLocalAtual?.historico || [])
-        ];
+        const historico = [...(pedidoLocalAtual?.historico || [])];
 
         // Mantém os horários locais e acrescenta a etapa recebida.
         if (!historico.some((h) => h.status === status)) {
           historico.push({
             status,
-            data: converterData(remoto.updatedAt || Date.now())
+            data: converterData(remoto.updatedAt || Date.now()),
           });
         }
 
         const pedido = {
-        ...(pedidoLocalAtual || {}),
-        codigo,
-        numero: pedidoLocalAtual?.numero || codigo,
-        data: pedidoLocalAtual?.data || converterData(remoto.createdAt || remoto.updatedAt),
-        itens: pedidoLocalAtual?.itens || remoto.items || [],
-        total: pedidoLocalAtual?.total ?? remoto.total ?? 0,
-        status,
-        estimatedDeliveryAt: remoto.estimatedDeliveryAt || null,
-        etaMinutes: remoto.etaMinutes ?? null,
-        historico
+          ...(pedidoLocalAtual || {}),
+          codigo,
+          numero: pedidoLocalAtual?.numero || codigo,
+          data: pedidoLocalAtual?.data || converterData(remoto.createdAt || remoto.updatedAt),
+          itens: pedidoLocalAtual?.itens || remoto.items || [],
+          total: pedidoLocalAtual?.total ?? remoto.total ?? 0,
+          status,
+          estimatedDeliveryAt: remoto.estimatedDeliveryAt || null,
+          etaMinutes: remoto.etaMinutes ?? null,
+          historico,
         };
 
         mostrarPedido(pedido, { animar: mudou });
@@ -400,10 +367,11 @@ previsao.append(previsaoTitulo, previsaoValor);
       (erro) => {
         console.error('[Meus Pedidos] Erro no Firebase:', erro);
         mostrarErroConexao();
-      }
+      },
     );
   }
 
+  // Botões com os últimos 5 pedidos feitos neste navegador
   function mostrarRecentes() {
     if (!recentes) return;
 
@@ -418,11 +386,7 @@ previsao.append(previsaoTitulo, previsaoValor);
       ...pedidos.map((p) => {
         const status = STATUS[p.status] ? p.status : 'recebido';
 
-        const botao = el(
-          'button',
-          `mp-chip mp-status-${status}`,
-          p.codigo
-        );
+        const botao = el('button', `mp-chip mp-status-${status}`, p.codigo);
 
         botao.type = 'button';
         botao.title = `Pedido ${p.numero} · ${STATUS[status].rotulo}`;
@@ -430,10 +394,11 @@ previsao.append(previsaoTitulo, previsaoValor);
         botao.addEventListener('click', () => acompanhar(p.codigo));
 
         return botao;
-      })
+      }),
     );
   }
 
+  // ---------- Eventos ----------
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     acompanhar(campo.value);
@@ -451,11 +416,11 @@ previsao.append(previsaoTitulo, previsaoValor);
   // ---------- Início ----------
   mostrarRecentes();
 
+  // Lê o código no endereço: #IB-XXXXXX ou ?codigo=IB-XXXXXX
   function codigoDoEndereco() {
     const doHash = decodeURIComponent(location.hash.slice(1));
 
-    return doHash ||
-      new URLSearchParams(location.search).get('codigo');
+    return doHash || new URLSearchParams(location.search).get('codigo');
   }
 
   const codigoNoEndereco = codigoDoEndereco();

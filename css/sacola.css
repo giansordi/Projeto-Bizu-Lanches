@@ -4,13 +4,13 @@
    ========================================================== */
 
 :root {
-  --sc-fundo: #15110F;
-  --sc-card: #221C19;
-  --sc-borda: #3A302B;
-  --sc-texto: #F5EFE8;
-  --sc-texto-suave: #B8ADA4;
-  --sc-destaque: #FFB800;
-  --sc-botao: #FF8A3D;   /* mesmo laranja do botão "Sacola" */
+  --sc-fundo: #15110f;
+  --sc-card: #221c19;
+  --sc-borda: #3a302b;
+  --sc-texto: #f5efe8;
+  --sc-texto-suave: #b8ada4;
+  --sc-destaque: #ffb800;
+  --sc-botao: #ff8a3d; /* mesmo laranja do botão "Sacola" */
 }
 
 /* Trava a rolagem da página com a sacola aberta */
@@ -24,8 +24,13 @@ body.sacola-sem-rolagem {
 }
 
 @keyframes sacola-pulo {
-  0%, 100% { transform: scale(1); }
-  40%      { transform: scale(1.12); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
 }
 
 /* ---------- Fundo escurecido ---------- */
@@ -55,7 +60,7 @@ body.sacola-sem-rolagem {
   background: var(--sc-fundo);
   color: var(--sc-texto);
   border-left: 1px solid var(--sc-borda);
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   transform: translateX(100%);
   transition: transform 0.25s ease;
 }
@@ -82,7 +87,7 @@ body.sacola-sem-rolagem {
 .sacola-cabecalho h2 {
   flex: 1;
   margin: 0;
-  font-family: "Anton", Impact, sans-serif;
+  font-family: 'Anton', Impact, sans-serif;
   font-weight: 400;
   font-size: 1.8rem;
   text-transform: uppercase;
@@ -185,7 +190,7 @@ body.sacola-sem-rolagem {
 
 .sacola-item-nome {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
 }
 
@@ -258,7 +263,7 @@ body.sacola-sem-rolagem {
 }
 
 .sacola-total strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   font-size: 1.5rem;
   color: var(--sc-destaque);
 }
@@ -313,7 +318,7 @@ body.sacola-sem-rolagem {
 
 .pagamento-rotulo {
   display: block;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -338,7 +343,7 @@ body.sacola-sem-rolagem {
 }
 
 .pagamento-codigo {
-  font-family: "Space Grotesk", monospace;
+  font-family: 'Space Grotesk', monospace;
   font-size: 1.9rem;
   letter-spacing: 0.06em;
   color: var(--sc-botao);
@@ -370,7 +375,7 @@ body.sacola-sem-rolagem {
 }
 
 .pagamento-copiar.copiado::after {
-  content: "Copiado!";
+  content: 'Copiado!';
   position: absolute;
   bottom: calc(100% + 6px);
   right: 0;
@@ -378,7 +383,7 @@ body.sacola-sem-rolagem {
   font-weight: 600;
   white-space: nowrap;
   color: #fff;
-  background: #3FB950;
+  background: #3fb950;
   border-radius: 6px;
   padding: 3px 8px;
 }
@@ -400,7 +405,7 @@ body.sacola-sem-rolagem {
   height: 220px;
   margin: 0 auto;
   padding: 14px;
-  background: #fff;      /* QR precisa de fundo claro para ser lido */
+  background: #fff; /* QR precisa de fundo claro para ser lido */
   border-radius: 16px;
 }
 
@@ -426,7 +431,7 @@ body.sacola-sem-rolagem {
 }
 
 .pagamento-total strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   font-size: 1.3rem;
   color: var(--sc-destaque);
 }
@@ -496,19 +501,25 @@ body.sacola-sem-rolagem {
   width: 80px;
   height: 80px;
   color: #fff;
-  background: #3FB950;
+  background: #3fb950;
   border-radius: 50%;
   animation: sucesso-entrada 0.4s ease;
 }
 
 @keyframes sucesso-entrada {
-  from { transform: scale(0.5); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .sucesso-titulo {
   margin: 8px 0 0;
-  font-family: "Anton", Impact, sans-serif;
+  font-family: 'Anton', Impact, sans-serif;
   font-weight: 400;
   font-size: 2rem;
   text-transform: uppercase;
@@ -538,7 +549,7 @@ body.sacola-sem-rolagem {
 .sucesso-codigo {
   display: block;
   margin-top: 4px;
-  font-family: "Space Grotesk", monospace;
+  font-family: 'Space Grotesk', monospace;
   font-size: 1.6rem;
   letter-spacing: 0.06em;
   color: var(--sc-botao);
