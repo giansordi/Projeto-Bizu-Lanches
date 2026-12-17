@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/sacola.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 </head>
@@ -136,6 +137,17 @@
     </div>
   </section>
 
+<section class="about-location" id="localizacao">
+  <span class="eyebrow">Coordenadas vazadas</span>
+  <h2>Onde nos encontrar</h2>
+  <p>
+    Rodovia Extraterrestre, km 51, Deserto de Nevada, EUA.
+    Se alguém perguntar, você não viu nada.
+  </p>
+  <div id="mapa-area51" class="alien-map" role="region" aria-label="Mapa com a localização fictícia da InsanoBurguer na Área 51"></div>
+  <small>*Localização fictícia. Não tente invadir a Área 51 por um hambúrguer.</small>
+</section>
+
   <section class="about-final">
     <p class="eyebrow">Atenção, terráqueos</p>
     <h2>Seu paladar vai sair da órbita!</h2>
@@ -147,6 +159,7 @@
     <a href="cardapio.html" class="btn-primary">Explorar o cardápio</a>
   </section>
 </main>
+
 <!---------------------------------------- Rodapé do site -------------------------------->
 <footer class="site-footer">
 <div class="footer-grid">
@@ -197,7 +210,35 @@
     <span>CNPJ [00.000.000/0001-00]</span>
 </div>
 </footer>
+<!----------------------------Script para o ícone personalizado da localização--------------------------------->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const area51 = [37.2350, -115.8111];
+  const mapa = L.map("mapa-area51", {
+    scrollWheelZoom: false // não atrapalha a rolagem da página
+  }).setView(area51, 13);
 
+  L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    { maxZoom: 17, attribution: "Imagens &copy; Esri e colaboradores" }
+  ).addTo(mapa);
+
+  const iconeAlien = L.divIcon({
+    className: "", // remove o quadrado branco padrão
+    html: '<div class="alien-pin"><span>👽</span></div>',
+    iconSize: [48, 58],
+    iconAnchor: [24, 58], // a ponta do pin marca o local
+    popupAnchor: [0, -58]
+  });
+
+  L.marker(area51, {
+    icon: iconeAlien,
+    title: "InsanoBurguer",
+    alt: "InsanoBurguer na Área 51"
+  })
+    .addTo(mapa)
+    .bindPopup("<strong>InsanoBurguer</strong><br>Você não deveria estar vendo isso. 🛸");
+</script>
 <script type="module" src="js/sacola.js"></script>
 <script src="js/script.js" defer></script>
 <script src="js/bannerheroart.js" defer></script>
