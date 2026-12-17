@@ -1,5 +1,9 @@
 {
   "dependencies": {
     "firebase": "^13.5.0"
+  },
+  "devDependencies": {
+    "cypress": "^16.6.0",
+    "http-server": "^14.1.1"
   }
 }
